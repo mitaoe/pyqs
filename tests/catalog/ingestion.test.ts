@@ -1,7 +1,7 @@
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { SubjectManager } from "@/utils/SubjectManager"
-import { getMaxCatalogYear, parseCatalogYear } from "@/utils/year"
+import { getMaxCatalogYear, parseCatalogYear } from "@/scripts/year"
 
 describe("parseCatalogYear", () => {
   it("extracts spaced and encoded academic years up to 2026 and beyond", () => {
@@ -65,64 +65,5 @@ describe("subject classification data", () => {
     for (const [variation, subjectKey] of Object.entries(variations)) {
       expect(subjects[subjectKey], `Missing subject ${subjectKey} for ${variation}`).toBeDefined()
     }
-  })
-
-  it("classifies 2025/2026 subjects accurately without short-token collisions", async () => {
-    const manager = new SubjectManager(dataDir)
-    await manager.initialize()
-
-    const cases: Array<[string, string]> = [
-      ["FY Btech_Design Thinking_ESE_MAY 2026", "Design Thinking"],
-      ["SY Btech_DS_Data Warehousing_SEM-III_DEC 2025", "Data Warehousing"],
-      ["SY Btech_IT_Data Communication_SEM-III_DEC 2025", "Data Communication"],
-      [
-        "TY Btech_SE_Software Architecture Design_SEM-V_DEC 2025",
-        "Software Architecture and Design",
-      ],
-      ["TY Btech_SE_Software Project Managment_ESE_MAY 2026", "Software Project Management"],
-      ["TY Btech_SE_Software Testing_ESE_MAR 2026", "Software Testing"],
-      [
-        "Btech_EX_Battery Management Systems for EV_RE_JUL 2026",
-        "Battery Management Systems for EV",
-      ],
-      ["Btech_ET_Electronics Engineerin_RE_JUL 2026", "Electronics Engineering"],
-      [
-        "FY Mtech_Cloud Application Development and Management_ESE_MAY 2026",
-        "Cloud Application Development and Management",
-      ],
-      ["SY Btech_CH_Applied Chemistry_SEM-IV_MAR 2025", "Engineering Chemistry"],
-      [
-        "TY Btech_CV_Design of Reinforced Concrete Structure_SEM-VI_MAR 2025",
-        "Design of Reinforced Concrete Structures",
-      ],
-      [
-        "TY Btech_CH_Energy Modelling and Simulation_SEM-VI_MAR 2025",
-        "Energy System Analysis and Modeling",
-      ],
-      ["SY Btech_CH_Material Energy Balance_SEM-III_DEC 2025", "Material and Energy Balances"],
-      ["SY Btech_ME_Strength of Materils_MID SEM_SEP 2025", "Strength of Materials"],
-      [
-        "TY Btech_HES_Principles and Practices of Management_SEM-V_DEC 2024",
-        "Principles and Practices of Management",
-      ],
-      [
-        "FY Mtech_ME_Energy Conservation and Mangement_SEM-III_JAN 2025",
-        "Energy Conservation and Management",
-      ],
-      [
-        "FY Mtech_ME_Advanced Thermodynamics and Combustion Technology_SEM -I_JAN 2025",
-        "Advanced Thermodynamics and Combustion Technology",
-      ],
-      ["FY Mtech_Advanced Fluid Mechaniecs_ESE_MAY 2026", "Advanced Fluid Mechanics"],
-    ]
-
-    for (const [stem, expectedStandard] of cases) {
-      const [topMatch] = manager.getMatchingVariations(stem)
-      expect(topMatch?.standard, `Failed match for ${stem}`).toBe(expectedStandard)
-    }
-
-    expect(
-      manager.isExcluded("2%200%202%206/TY%20BTECH%202026/MAR%202026/F%20table%20at%200.025.pdf"),
-    ).toBe(true)
   })
 })

@@ -1,9 +1,6 @@
 const DEFAULT_MIN_YEAR = "2016"
 
-/**
- * Returns the maximum academic year accepted during catalog ingestion,
- * allowing one year ahead of the current calendar year for upcoming batches.
- */
+// Allow one year ahead of the current calendar year for upcoming batches.
 export function getMaxCatalogYear(referenceDate: Date = new Date()): string {
   return String(referenceDate.getFullYear() + 1)
 }
@@ -16,11 +13,6 @@ function safeDecode(value: string): string {
   }
 }
 
-/**
- * Extracts a 4-digit academic year from a directory path or filename.
- * Supports spaced directory segments (e.g. `2 0 2 6` or `2%200%202%206`) and
- * contiguous 4-digit years within `[minYear, maxYear]`.
- */
 export function parseCatalogYear(
   filePath: string,
   fileName: string,

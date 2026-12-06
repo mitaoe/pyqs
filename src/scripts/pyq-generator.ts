@@ -14,7 +14,7 @@ import {
 import PaperModel from "../models/Paper";
 import { DirectoryNode, Paper } from "../types/paper";
 import { SubjectManager } from "../utils/SubjectManager";
-import { parseCatalogYear } from "../utils/year";
+import { parseCatalogYear } from "./year";
 import readline from "readline";
 import dotenv from "dotenv";
 

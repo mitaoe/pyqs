@@ -11,7 +11,7 @@ import path from "path";
 import fs from "fs";
 import DirectoryModel from "@/models/Directory";
 import dotenv from "dotenv";
-import { parseCatalogYear } from "../utils/year";
+import { parseCatalogYear } from "./year";
 
 dotenv.config();
 

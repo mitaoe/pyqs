@@ -599,9 +599,6 @@
   "ESSENTIALS_OF_DATA_SCIENCE": {
     "standard": "Essentials of Data Science"
   },
-  "MATERIAL_ENGINEERING": {
-    "standard": "Material Engineering"
-  },
   "CHEMICAL_PROCESS_CALCULATION": {
     "standard": "Chemical Process Calculation"
   },
@@ -719,17 +716,8 @@
   "DIGITAL_ELECTRONICS_ENGINEERING": {
     "standard": "Digital Electronics Engineering"
   },
-  "ELECTRICAL_SCIENCES_AND_ELECTRONICS_SYSTEMS": {
-    "standard": "Electrical Sciences and Electronics Systems"
-  },
-  "ELECTRONICS_ENGINEERING": {
-    "standard": "Electronics Engineering"
-  },
   "ENERGY_CONSERVATION_AND_MANAGEMENT": {
     "standard": "Energy Conservation and Management"
-  },
-  "INTEGRATING_SENSORS_AND_ACTUATORS": {
-    "standard": "Integrating Sensors and Actuators"
   },
   "IOT_TECHNOLOGY_AND_APPLICATIONS": {
     "standard": "IoT Technology and Applications"
@@ -757,5 +745,11 @@
   },
   "UBIQUITOUS_SENSING_COMPUTING_AND_COMMUNICATION": {
     "standard": "Ubiquitous Sensing Computing and Communication"
+  },
+  "ARTIFICIAL_INTELLIGENCE_AND_MACHINE_LEARNING": {
+    "standard": "Artificial Intelligence and Machine Learning"
+  },
+  "APPLIED_CHEMISTRY": {
+    "standard": "Applied Chemistry"
   }
 }
