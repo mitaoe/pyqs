@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import * as cheerio from "cheerio";
+import { isPaperFile } from "@/utils/paperFile";
 import {
     branchMappings,
     yearMappings,
@@ -146,7 +147,7 @@ function parseDirectoryListing(
                 isDirectory: true,
                 path: new URL(href, currentPath).href,
             });
-        } else if (href.endsWith(".pdf")) {
+        } else if (isPaperFile(href)) {
             items.push({
                 name,
                 isDirectory: false,
@@ -448,7 +449,7 @@ async function crawlDirectory(structure: DirectoryNode, url: string) {
     const items = await fetchDirectory(url);
 
     for (const item of items) {
-        if (item.path.endsWith(".pdf")) {
+        if (isPaperFile(item.path)) {
             const metadata = extractMetadata(item.path, item.name);
             await addToStructure(structure, {
                 ...metadata,

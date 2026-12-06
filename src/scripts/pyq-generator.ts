@@ -14,6 +14,7 @@ import {
 import PaperModel from "../models/Paper";
 import { DirectoryNode, Paper } from "../types/paper";
 import { SubjectManager } from "../utils/SubjectManager";
+import { isPaperFile } from "../utils/paperFile";
 import readline from "readline";
 import dotenv from "dotenv";
 
@@ -179,7 +180,7 @@ function parseDirectoryListing(
                     }`
                 );
             }
-        } else if (href.endsWith(".pdf")) {
+        } else if (isPaperFile(href)) {
             items.push({
                 name,
                 isDirectory: false,
@@ -1262,7 +1263,7 @@ async function crawlDirectory(
 
         const directories = items.filter((item) => item.isDirectory);
         const files = items.filter(
-            (item) => !item.isDirectory && item.path.endsWith(".pdf")
+            (item) => !item.isDirectory && isPaperFile(item.path)
         );
 
         for (const item of directories) {
