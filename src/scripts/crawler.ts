@@ -11,6 +11,7 @@ import path from "path";
 import fs from "fs";
 import DirectoryModel from "@/models/Directory";
 import dotenv from "dotenv";
+import { parseCatalogYear } from "../utils/year";
 
 dotenv.config();
 
@@ -159,22 +160,9 @@ function parseDirectoryListing(
 }
 
 function extractYear(path: string, fileName: string): string {
-    // First try to extract year from the path
-    const pathYearMatch = path.match(/\/2\s*0\s*(\d\s*\d)/);
-    if (pathYearMatch) {
-        const year = pathYearMatch[0].replace(/\s+/g, "").slice(1); // Remove leading slash and spaces
-        if (year >= "2000" && year <= "2025") {
-            return year;
-        }
-    }
-
-    // Then try to extract year from the filename
-    const fileYearMatch = fileName.match(/20\d{2}/);
-    if (fileYearMatch) {
-        const year = fileYearMatch[0];
-        if (year >= "2000" && year <= "2025") {
-            return year;
-        }
+    const parsedYear = parseCatalogYear(path, fileName, "2000");
+    if (parsedYear) {
+        return parsedYear;
     }
 
     // Check for academic year patterns

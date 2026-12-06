@@ -694,5 +694,68 @@
   },
   "COMPUTER_AIDED_SIMULATION": {
     "standard": "Computer Aided Simulation"
+  },
+  "ADVANCED_FLUID_MECHANICS": {
+    "standard": "Advanced Fluid Mechanics"
+  },
+  "ADVANCED_THERMODYNAMICS_AND_COMBUSTION_TECHNOLOGY": {
+    "standard": "Advanced Thermodynamics and Combustion Technology"
+  },
+  "BATTERY_MANAGEMENT_SYSTEMS_FOR_EV": {
+    "standard": "Battery Management Systems for EV"
+  },
+  "CLOUD_APPLICATION_DEVELOPMENT_AND_MANAGEMENT": {
+    "standard": "Cloud Application Development and Management"
+  },
+  "DATA_COMMUNICATION": {
+    "standard": "Data Communication"
+  },
+  "DATA_WAREHOUSING": {
+    "standard": "Data Warehousing"
+  },
+  "DESIGN_THINKING": {
+    "standard": "Design Thinking"
+  },
+  "DIGITAL_ELECTRONICS_ENGINEERING": {
+    "standard": "Digital Electronics Engineering"
+  },
+  "ELECTRICAL_SCIENCES_AND_ELECTRONICS_SYSTEMS": {
+    "standard": "Electrical Sciences and Electronics Systems"
+  },
+  "ELECTRONICS_ENGINEERING": {
+    "standard": "Electronics Engineering"
+  },
+  "ENERGY_CONSERVATION_AND_MANAGEMENT": {
+    "standard": "Energy Conservation and Management"
+  },
+  "INTEGRATING_SENSORS_AND_ACTUATORS": {
+    "standard": "Integrating Sensors and Actuators"
+  },
+  "IOT_TECHNOLOGY_AND_APPLICATIONS": {
+    "standard": "IoT Technology and Applications"
+  },
+  "MANAGERIAL_ECONOMICS": {
+    "standard": "Managerial Economics"
+  },
+  "PLANT_ECONOMICS": {
+    "standard": "Plant Economics"
+  },
+  "PRINCIPLES_AND_PRACTICES_OF_MANAGEMENT": {
+    "standard": "Principles and Practices of Management"
+  },
+  "SOFTWARE_ARCHITECTURE_AND_DESIGN": {
+    "standard": "Software Architecture and Design"
+  },
+  "SOFTWARE_PROJECT_MANAGEMENT": {
+    "standard": "Software Project Management"
+  },
+  "SOFTWARE_TESTING": {
+    "standard": "Software Testing"
+  },
+  "TECHNICAL_WRITING": {
+    "standard": "Technical Writing"
+  },
+  "UBIQUITOUS_SENSING_COMPUTING_AND_COMMUNICATION": {
+    "standard": "Ubiquitous Sensing Computing and Communication"
   }
 }
