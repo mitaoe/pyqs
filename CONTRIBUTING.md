@@ -12,7 +12,7 @@ Thanks for helping students find their papers. This covers how a change gets fro
 
 ## How a contribution flows
 
-1. **Open an issue.** Open an issue before you start work, one for each concern, describing the problem or the feature. Changes to the UI are agreed in the issue first; the current UI is the reference.
+1. **Open an issue.** Open an issue before you start work, one for each concern, describing the problem or the feature. Then wait for a maintainer to reply on the issue that you can go ahead; a pull request opened without that reply may be closed. Changes to the UI are agreed in the issue first; the current UI is the reference.
 2. **Fork and branch.** Fork the repository and branch from `main`, naming the branch `<username>/<short-slug>`, for example `<username>/keep-filters`. Keep a pull request to one concern; it resolves several issues only when they are the same change. When one change is split over several pull requests, only the last one uses `Closes`; the earlier ones say `Part of #N`.
 3. **Open a pull request** from your branch to `main` on mitaoe/pyqs, written as described in [Pull requests](#pull-requests).
 4. **Let CI run.** CI on a pull request from anyone outside the mitaoe organisation who is not a collaborator on the repository waits until a maintainer approves it. The four [checks](#checks) must pass before the pull request can be merged.
