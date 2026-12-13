@@ -49,7 +49,7 @@ export function toCatalogUrl(key: string, baseUrl: string): string {
 
 export function listFromKeys(folderUrl: string, baseUrl: string, keys: string[]): ListingItem[] {
   const folder = relativeFolder(folderUrl, baseUrl)
-  if (folder === null) {
+  if (!folder) {
     return []
   }
 

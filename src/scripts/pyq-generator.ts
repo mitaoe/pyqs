@@ -68,7 +68,7 @@ function loadUnlistableKeys(): string[] {
 }
 
 const unlistableKeys = loadUnlistableKeys();
-const foldersServedFromKeys = new Set<string>();
+const foldersListedByServer = new Set<string>();
 const foldersRefusedWithoutKeys = new Set<string>();
 
 if (TEST_MODE) {
@@ -150,13 +150,16 @@ async function fetchDirectory(urlStr: string): Promise<DirectoryItem[]> {
 
         if (response.ok) {
             const html = await response.text();
+            const listedFolder = relativeFolder(fullUrl, BASE_URL);
+            if (listedFolder !== null) {
+                foldersListedByServer.add(listedFolder);
+            }
             return parseDirectoryListing(html, fullUrl);
         } else {
             if (response.status === 400) {
                 const items = listFromKeys(fullUrl, BASE_URL, unlistableKeys);
                 const folder = relativeFolder(fullUrl, BASE_URL);
                 if (items.length > 0 && folder !== null) {
-                    foldersServedFromKeys.add(folder);
                     log(
                         "METADATA",
                         `Listing refused (400), using ${items.length} keys: ${folder}`
@@ -1431,11 +1434,8 @@ let processedFilesCount = 0;
 function reportUnlistableFolders() {
     const unusedKeys = TEST_MODE
         ? []
-        : unlistableKeys.filter(
-              (key) =>
-                  ![...foldersServedFromKeys].some((folder) =>
-                      key.startsWith(folder)
-                  )
+        : unlistableKeys.filter((key) =>
+              foldersListedByServer.has(key.slice(0, key.lastIndexOf("/") + 1))
           );
 
     if (unusedKeys.length > 0) {
@@ -1494,7 +1494,6 @@ async function runCrawler() {
                 console.log(`File list saved to ${outputFile}`);
             }
 
-            reportUnlistableFolders();
             process.exit(0);
             return;
         }

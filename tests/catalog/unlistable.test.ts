@@ -115,4 +115,8 @@ describe("listFromKeys", () => {
     ).toEqual([])
     expect(listFromKeys(`${RE_EXAM_FOLDER}E%26TC/`, BASE_URL, [])).toEqual([])
   })
+
+  it("never synthesises the top level when the root listing is refused", () => {
+    expect(listFromKeys(BASE_URL, BASE_URL, KEYS)).toEqual([])
+  })
 })
