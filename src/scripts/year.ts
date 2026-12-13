@@ -1,6 +1,5 @@
 const DEFAULT_MIN_YEAR = "2016"
 
-// Allow one year ahead of the current calendar year for upcoming batches.
 export function getMaxCatalogYear(referenceDate: Date = new Date()): string {
   return String(referenceDate.getFullYear() + 1)
 }
