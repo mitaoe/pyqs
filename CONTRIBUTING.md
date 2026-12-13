@@ -92,12 +92,6 @@ pnpm crawl                     # directory data for /browse (add --debug for log
 
 The college server answers HTTP 400 when asked to list a folder named `E&TC`, although the files inside open by their exact path. For those folders `pnpm pyq-gen` reads the saved keys in `data/unlistable-papers.json` instead, and logs `Listing refused (400), using N keys`. The keys are only used for a folder the server refuses to list; if the server lists it again, they are ignored and the run reports them as not needed so you can remove them. A refused folder with no saved keys is reported at the end of the run.
 
-To refresh the keys after more `E&TC` papers are copied to storage, list them with rclone and save the sorted result as a JSON array of these paths:
-
-```bash
-rclone lsf -R --files-only "r2:mitaoe-pyqs/DigitalLibrary/Old Question Papers/B Tech (Autonomy)/" | grep "/E&TC"
-```
-
 New subjects appear on the site at the next deploy, or within a day through revalidation.
 
 ## Pull requests
