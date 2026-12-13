@@ -166,7 +166,7 @@ async function fetchDirectory(urlStr: string): Promise<DirectoryItem[]> {
                     );
                     return items;
                 }
-                foldersRefusedWithoutKeys.add(folder ?? fullUrl);
+                foldersRefusedWithoutKeys.add(folder || fullUrl);
             }
 
             log(
