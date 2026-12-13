@@ -90,7 +90,9 @@ pnpm pyq-gen --interactive     # review each subject match as it is classified
 pnpm crawl                     # directory data for /browse (add --debug for logs)
 ```
 
-You may see 400 errors for E&TC directories while generating; those are expected. New subjects appear on the site at the next deploy, or within a day through revalidation.
+The college server answers HTTP 400 when asked to list a folder named `E&TC`, although the files inside open by their exact path. For those folders `pnpm pyq-gen` reads the saved keys in `data/unlistable-papers.json` instead, and logs `Listing refused (400), using N keys`. The keys are only used for a folder the server refuses to list; if the server lists it again, they are ignored and the run reports them as not needed so you can remove them. A refused folder with no saved keys is reported at the end of the run.
+
+New subjects appear on the site at the next deploy, or within a day through revalidation.
 
 ## Pull requests
 

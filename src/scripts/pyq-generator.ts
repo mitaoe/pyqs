@@ -15,6 +15,7 @@ import PaperModel from "../models/Paper";
 import { DirectoryNode, Paper } from "../types/paper";
 import { SubjectManager } from "../utils/SubjectManager";
 import { parseCatalogYear } from "./year";
+import { listFromKeys, relativeFolder } from "./unlistable";
 import readline from "readline";
 import dotenv from "dotenv";
 
@@ -49,6 +50,26 @@ const METADATA_LOG_FILE = path.join(
 );
 
 const subjectManager = new SubjectManager();
+
+function loadUnlistableKeys(): string[] {
+    const file = path.join(process.cwd(), "data", "unlistable-papers.json");
+    if (!fs.existsSync(file)) {
+        return [];
+    }
+
+    const keys: unknown = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (
+        !Array.isArray(keys) ||
+        !keys.every((key) => typeof key === "string")
+    ) {
+        throw new Error(`${file} must be an array of strings`);
+    }
+    return keys;
+}
+
+const unlistableKeys = loadUnlistableKeys();
+const foldersListedByServer = new Set<string>();
+const foldersRefusedWithoutKeys = new Set<string>();
 
 if (TEST_MODE) {
     fs.mkdirSync(LOG_DIR, { recursive: true });
@@ -129,8 +150,25 @@ async function fetchDirectory(urlStr: string): Promise<DirectoryItem[]> {
 
         if (response.ok) {
             const html = await response.text();
+            const listedFolder = relativeFolder(fullUrl, BASE_URL);
+            if (listedFolder !== null) {
+                foldersListedByServer.add(listedFolder);
+            }
             return parseDirectoryListing(html, fullUrl);
         } else {
+            if (response.status === 400) {
+                const items = listFromKeys(fullUrl, BASE_URL, unlistableKeys);
+                const folder = relativeFolder(fullUrl, BASE_URL);
+                if (items.length > 0 && folder !== null) {
+                    log(
+                        "METADATA",
+                        `Listing refused (400), using ${items.length} keys: ${folder}`
+                    );
+                    return items;
+                }
+                foldersRefusedWithoutKeys.add(folder || fullUrl);
+            }
+
             log(
                 "ERROR",
                 `Failed to fetch URL (${response.status}): ${fullUrl}`
@@ -1393,6 +1431,30 @@ async function getNestedFiles(
 
 let processedFilesCount = 0;
 
+function reportUnlistableFolders() {
+    const unusedKeys = TEST_MODE
+        ? []
+        : unlistableKeys.filter((key) =>
+              foldersListedByServer.has(key.slice(0, key.lastIndexOf("/") + 1))
+          );
+
+    if (unusedKeys.length > 0) {
+        console.warn(
+            `\n${unusedKeys.length} keys not needed; remove from data/unlistable-papers.json:`
+        );
+        unusedKeys.forEach((key) => console.warn(`  ${key}`));
+    }
+
+    if (foldersRefusedWithoutKeys.size > 0) {
+        console.warn(
+            `\n${foldersRefusedWithoutKeys.size} folders were refused (400) and have no keys in data/unlistable-papers.json:`
+        );
+        foldersRefusedWithoutKeys.forEach((folder) =>
+            console.warn(`  ${folder}`)
+        );
+    }
+}
+
 async function runCrawler() {
     let db: mongoose.Connection | undefined;
 
@@ -1521,6 +1583,7 @@ async function runCrawler() {
         };
 
         console.log(JSON.stringify(summary, null, 2));
+        reportUnlistableFolders();
 
         if (!LIST_ONLY && db) {
             console.log("Saving to MongoDB...");
