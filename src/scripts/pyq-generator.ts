@@ -14,6 +14,7 @@ import {
 import PaperModel from "../models/Paper";
 import { DirectoryNode, Paper } from "../types/paper";
 import { SubjectManager } from "../utils/SubjectManager";
+import { parseCatalogYear } from "./year";
 import readline from "readline";
 import dotenv from "dotenv";
 
@@ -192,20 +193,9 @@ function parseDirectoryListing(
 }
 
 function extractYear(path: string, fileName: string): string {
-    const pathYearMatch = path.match(/\/2\s*0\s*(\d\s*\d)/);
-    if (pathYearMatch) {
-        const year = pathYearMatch[0].replace(/\s+/g, "").slice(1); // Remove leading slash and spaces
-        if (year >= "2016" && year <= "2025") {
-            return year;
-        }
-    }
-
-    const fileYearMatch = fileName.match(/20\d{2}/);
-    if (fileYearMatch) {
-        const year = fileYearMatch[0];
-        if (year >= "2016" && year <= "2025") {
-            return year;
-        }
+    const parsedYear = parseCatalogYear(path, fileName, "2016");
+    if (parsedYear) {
+        return parsedYear;
     }
 
     const upperFileName = fileName.toUpperCase();
@@ -953,8 +943,6 @@ function extractSubjectPartFromFilename(filename: string): string {
     const patternGroups = [
         // Year-related patterns
         [
-            /\b20(1[5-9]|2[0-4])\b/g, // Years 2015-2024
-            /\b(201[5-9]|202[0-4])\b/g, // Years 2015-2024 alternative
             /\b(19|20)\d{2}\b/g, // Any 4-digit year starting with 19 or 20
         ],
 
