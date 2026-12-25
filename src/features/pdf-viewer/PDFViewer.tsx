@@ -15,6 +15,7 @@ import { motion } from "motion/react"
 
 interface PDFViewerProps {
   paper: PaperSummary
+  label?: string
   onClose: () => void
   onPrev?: () => void
   onNext?: () => void
@@ -26,13 +27,21 @@ const FOCUSABLE_SELECTOR =
 
 const LOAD_TIMEOUT_MS = 20000
 
-export default function PDFViewer({ paper, onClose, onPrev, onNext, onFailure }: PDFViewerProps) {
+export default function PDFViewer({
+  paper,
+  label,
+  onClose,
+  onPrev,
+  onNext,
+  onFailure,
+}: PDFViewerProps) {
   const [downloading, setDownloading] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const dialogRef = useRef<HTMLDivElement>(null)
 
+  const title = label ? `${label}: ${paper.fileName}` : paper.fileName
   const viewerUrl = `https://mozilla.github.io/pdf.js/web/viewer.html?file=${encodeURIComponent(paper.url)}`
 
   const [lastViewerUrl, setLastViewerUrl] = useState(viewerUrl)
@@ -133,7 +142,7 @@ export default function PDFViewer({ paper, onClose, onPrev, onNext, onFailure }:
         data-pdf-modal="true"
         role="dialog"
         aria-modal="true"
-        aria-label={`Preview of ${paper.fileName}`}
+        aria-label={`Preview of ${title}`}
         tabIndex={-1}
         onKeyDown={handleKeyDown}
         className="relative z-10 w-screen h-dvh bg-secondary flex flex-col overflow-hidden focus:outline-hidden"
@@ -153,9 +162,7 @@ export default function PDFViewer({ paper, onClose, onPrev, onNext, onFailure }:
                 {paper.examType}
               </span>
             </div>
-            <h3 className="text-sm sm:text-base font-semibold text-content truncate">
-              {paper.fileName}
-            </h3>
+            <h3 className="text-sm sm:text-base font-semibold text-content truncate">{title}</h3>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             {onPrev && (

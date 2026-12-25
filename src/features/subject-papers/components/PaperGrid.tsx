@@ -7,6 +7,7 @@ import type { PaperCollectionProps } from "./paper-collection"
 
 export default function PaperGrid({
   papers,
+  labelsByUrl,
   isSelectMode,
   isSelected,
   onToggleSelected,
@@ -45,6 +46,11 @@ export default function PaperGrid({
                   <span className="px-2 py-1 bg-primary/60 rounded-md text-xs font-medium">
                     {paper.examType}
                   </span>
+                  {labelsByUrl.has(paper.url) && (
+                    <span className="px-2 py-1 bg-accent/20 rounded-md text-xs font-medium wrap-anywhere">
+                      {labelsByUrl.get(paper.url)}
+                    </span>
+                  )}
                 </div>
                 {isSelectMode && (
                   <div

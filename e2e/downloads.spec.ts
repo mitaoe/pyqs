@@ -57,6 +57,14 @@ test("papers that share a file name are listed, selected and zipped separately",
   const name = "FE-BTech_Chemistry_SEM I_DEC 2016"
   const sameName = page.locator(`[data-paper-file="${name}.pdf"]`)
   await expect(sameName).toHaveCount(2)
+  await expect(sameName.first()).toContainText("DEC Re Exam")
+  await expect(sameName.last()).toContainText("FY BTech DEC 2016")
+  await previewButton(sameName.first()).click()
+  await expect(
+    page.getByRole("dialog", { name: `Preview of DEC Re Exam: ${name}.pdf` }),
+  ).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("dialog")).toHaveCount(0)
 
   await page.getByRole("button", { name: "Enter selection mode" }).locator(visible).click()
   await sameName.first().click()
