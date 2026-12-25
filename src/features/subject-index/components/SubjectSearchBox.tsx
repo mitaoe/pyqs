@@ -49,6 +49,16 @@ export default function SubjectSearchBox({ subjects }: SubjectSearchBoxProps) {
     }
   }, [selectedIndex])
 
+  useEffect(() => {
+    const list = suggestionsRef.current
+    if (!showSuggestions || !list) return
+    const viewport = window.visualViewport
+    const visibleBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight
+    if (list.getBoundingClientRect().bottom > visibleBottom) {
+      inputRef.current?.scrollIntoView({ block: "start" })
+    }
+  }, [showSuggestions, suggestions])
+
   const handleSelectSubject = (subject: string) => {
     setSearchQuery("")
     setShowSuggestions(false)
