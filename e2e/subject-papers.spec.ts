@@ -23,10 +23,10 @@ test("year and exam type filters narrow the list and can be cleared", async ({ p
     .locator("../..")
 
   await dropdown.getByRole("button", { name: "2023", exact: true }).click()
-  await expect(page.getByText("11 papers")).toBeVisible()
+  await expect(page.getByText("11 of 60 papers")).toBeVisible()
 
   await dropdown.getByRole("button", { name: "MSE", exact: true }).click()
-  await expect(page.getByText("2 papers")).toBeVisible()
+  await expect(page.getByText("2 of 60 papers")).toBeVisible()
   await expect(paperCards(page)).toHaveCount(2)
 
   await dropdown.getByRole("button", { name: "Clear All Filters" }).click()
@@ -40,7 +40,7 @@ test("an impossible filter combination shows the empty state", async ({ page }) 
   await filterButton(page).click()
   await page.getByRole("button", { name: "ESE", exact: true }).locator("visible=true").click()
   await expect(page.getByText("No papers match the current filters.")).toBeVisible()
-  await expect(page.getByText("0 papers")).toBeVisible()
+  await expect(page.getByText("0 of 1 papers")).toBeVisible()
 })
 
 test("view mode switches between grid and list", async ({ page, isMobile }) => {

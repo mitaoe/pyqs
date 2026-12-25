@@ -53,6 +53,7 @@ function FilterDropdown({ filtersState }: { filtersState: PaperFiltersState }) {
             <button
               key={year}
               onClick={() => toggleFilter("years", year)}
+              aria-pressed={filters.years.includes(year)}
               className={`px-2 py-1 text-xs rounded-md ${
                 filters.years.includes(year)
                   ? "bg-blue-600 text-white"
@@ -72,6 +73,7 @@ function FilterDropdown({ filtersState }: { filtersState: PaperFiltersState }) {
             <button
               key={examType}
               onClick={() => toggleFilter("examTypes", examType)}
+              aria-pressed={filters.examTypes.includes(examType)}
               className={`px-2 py-1 text-xs rounded-md ${
                 filters.examTypes.includes(examType)
                   ? "bg-blue-600 text-white"
