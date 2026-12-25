@@ -412,13 +412,6 @@ export class SubjectManager {
   }
 
   /**
-   * Get all exclusions
-   */
-  public getExclusions(): string[] {
-    return [...this.exclusions]
-  }
-
-  /**
    * Add a file to unclassified
    */
   public async addUnclassified(filePath: string): Promise<void> {
@@ -426,13 +419,6 @@ export class SubjectManager {
       this.unclassified.push(filePath)
       await this.saveUnclassified()
     }
-  }
-
-  /**
-   * Get all unclassified files
-   */
-  public getUnclassified(): string[] {
-    return [...this.unclassified]
   }
 
   /**

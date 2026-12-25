@@ -79,7 +79,7 @@ CI runs all of them on every pull request, and each one is a required check:
 | Unit Tests            | `pnpm test`       |
 | E2E Tests             | `pnpm test:e2e`   |
 
-`pnpm lint` reports no errors and no warnings on `main`. Warnings don't fail CI, so check the output and keep it at zero.
+`pnpm lint` reports no errors and no warnings on `main`, and a warning fails it like an error.
 
 ## Generating paper data
 
