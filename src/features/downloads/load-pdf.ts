@@ -15,6 +15,7 @@ interface PendingLoad {
   controller: AbortController
   listeners: Set<LoadProgress>
   users: number
+  keep?: { fileName: string; paper: DownloadablePaper }
 }
 
 interface LoadOptions {
@@ -30,7 +31,8 @@ export function loadPdf(
   paper?: DownloadablePaper,
   { signal, onProgress }: LoadOptions = {},
 ): Promise<LoadedPdf> {
-  const load = pending.get(url) ?? startLoad(url, fileName, paper)
+  const load = pending.get(url) ?? startLoad(url)
+  if (paper) load.keep ??= { fileName, paper }
   load.users++
   if (onProgress) load.listeners.add(onProgress)
 
@@ -44,17 +46,24 @@ export function loadPdf(
   return load.result
 }
 
-function startLoad(url: string, fileName: string, paper?: DownloadablePaper): PendingLoad {
+function startLoad(url: string): PendingLoad {
   const controller = new AbortController()
   const listeners = new Set<LoadProgress>()
   const report: LoadProgress = (received, total) =>
     listeners.forEach((listener) => listener(received, total))
 
-  const result = readOrFetch(url, fileName, paper, controller, report)
-  const load = { result, controller, listeners, users: 0 }
+  const load = { controller, listeners, users: 0 } as PendingLoad
+  load.result = readOrFetch(url, controller, report).then(({ blob, serverFileName, cached }) => ({
+    blob,
+    serverFileName,
+    saved:
+      !cached && load.keep
+        ? save(url, blob, serverFileName ?? load.keep.fileName, load.keep.paper)
+        : Promise.resolve(),
+  }))
   pending.set(url, load)
 
-  result
+  load.result
     .then(({ saved }) => saved)
     .catch(() => {})
     .finally(() => {
@@ -64,21 +73,14 @@ function startLoad(url: string, fileName: string, paper?: DownloadablePaper): Pe
   return load
 }
 
-async function readOrFetch(
-  url: string,
-  fileName: string,
-  paper: DownloadablePaper | undefined,
-  controller: AbortController,
-  report: LoadProgress,
-): Promise<LoadedPdf> {
+async function readOrFetch(url: string, controller: AbortController, report: LoadProgress) {
   const cached = await getCacheManager().getPdf(url)
   if (cached) {
-    return { blob: new Blob([cached], { type: "application/pdf" }), saved: Promise.resolve() }
+    const blob = new Blob([cached], { type: "application/pdf" })
+    return { blob, serverFileName: undefined, cached: true }
   }
 
-  const { blob, serverFileName } = await fetchPdf(url, controller, report)
-  const saved = paper ? save(url, blob, serverFileName ?? fileName, paper) : Promise.resolve()
-  return { blob, serverFileName, saved }
+  return { ...(await fetchPdf(url, controller, report)), cached: false }
 }
 
 async function fetchPdf(url: string, controller: AbortController, report: LoadProgress) {
@@ -97,10 +99,9 @@ async function fetchPdf(url: string, controller: AbortController, report: LoadPr
       throw new Error("Download failed")
     }
 
-    const serverFileName = response.headers
-      .get("content-disposition")
-      ?.split("filename=")[1]
-      ?.replace(/["']/g, "")
+    const serverFileName =
+      response.headers.get("content-disposition")?.split("filename=")[1]?.replace(/["']/g, "") ||
+      undefined
     const total = Number(response.headers.get("content-length")) || 0
     const reader = response.body!.getReader()
     const chunks: BlobPart[] = []

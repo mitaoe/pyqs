@@ -126,3 +126,55 @@ test("stepping past a loading paper cancels it and shows only the next one", asy
   expect(paperRequests(cancelled)).toHaveLength(1)
   expect(await page.evaluate(() => history.length)).toBe(entries)
 })
+
+test("a password-protected paper shows the viewer's prompt and does not time out", async ({
+  page,
+}) => {
+  await page.clock.install()
+  await openSubject(page)
+  const zeros = "0".repeat(64)
+  const locked = PDF_BYTES.toString().replace(
+    "trailer<<",
+    `4 0 obj<</Filter/Standard/V 1/R 2/P -4/O<${zeros}>/U<${zeros}>>>endobj\n` +
+      "trailer<</Encrypt 4 0 R/ID[<00><00>]",
+  )
+  await page.route(
+    (url) => url.pathname.endsWith(".pdf"),
+    (route) =>
+      route.fulfill({
+        contentType: "application/pdf",
+        headers: { "access-control-allow-origin": "*" },
+        body: locked,
+      }),
+  )
+
+  await previewButton(page).click()
+  await expect(page.frameLocator("[role=dialog] iframe").locator("#passwordDialog")).toBeVisible()
+  await expect(dialog(page).getByText("Loading PDF...")).toHaveCount(0)
+
+  await page.clock.fastForward(61000)
+  await expect(dialog(page).getByText("This paper could not be loaded")).toHaveCount(0)
+})
+
+test("a broken paper offers Try again, which does not reuse the saved copy", async ({ page }) => {
+  await openSubject(page)
+  let served = 0
+  await page.route(
+    (url) => url.pathname.endsWith(".pdf"),
+    (route) =>
+      served++ === 0
+        ? route.fulfill({
+            contentType: "application/pdf",
+            headers: { "access-control-allow-origin": "*" },
+            body: "not a PDF",
+          })
+        : route.fallback(),
+  )
+
+  await previewButton(page).click()
+  await expect(dialog(page).getByText("This paper could not be loaded")).toBeVisible()
+  await dialog(page).getByRole("button", { name: "Try again" }).click()
+
+  await expect(drawnPage(page)).toBeVisible()
+  expect(served).toBe(2)
+})
