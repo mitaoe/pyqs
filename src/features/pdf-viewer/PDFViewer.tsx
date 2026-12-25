@@ -44,7 +44,7 @@ export default function PDFViewer({
   const isPresent = useIsPresent()
 
   const title = label ? `${label}: ${paper.fileName}` : paper.fileName
-  const viewerUrl = `https://mozilla.github.io/pdf.js/web/viewer.html?file=${encodeURIComponent(paper.url)}`
+  const viewerUrl = `https://mozilla.github.io/pdf.js/legacy/web/viewer.html?file=${encodeURIComponent(paper.url)}`
 
   const [lastViewerUrl, setLastViewerUrl] = useState(viewerUrl)
   if (viewerUrl !== lastViewerUrl) {
