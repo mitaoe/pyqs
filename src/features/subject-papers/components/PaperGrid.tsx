@@ -20,13 +20,13 @@ export default function PaperGrid(props: PaperCollectionProps) {
         >
           <div
             data-paper-file={paper.fileName}
-            className={`bg-secondary border-2 rounded-xl p-4 sm:p-5 flex flex-col justify-between transition-all duration-300 hover:shadow-lg h-full ${
+            className={`cursor-pointer bg-secondary border-2 rounded-xl p-4 sm:p-5 flex flex-col justify-between transition-all duration-300 hover:shadow-lg h-full ${
               isSelected(paper.url)
                 ? "border-brand shadow-md/100 shadow-brand/20 hover:shadow-initial"
                 : "border-accent/30 hover:border-accent/50"
             } ${
               isSelectMode
-                ? "cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+                ? "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
                 : ""
             }`}
             {...selectableCardProps(paper, props)}

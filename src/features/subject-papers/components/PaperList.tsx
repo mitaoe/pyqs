@@ -18,13 +18,13 @@ export default function PaperList(props: PaperCollectionProps) {
         >
           <div
             data-paper-file={paper.fileName}
-            className={`flex items-center justify-between sm:gap-4 bg-secondary border-2 rounded-xl p-3 sm:p-4 transition-all duration-300 hover:shadow-md ${
+            className={`cursor-pointer flex items-center justify-between sm:gap-4 bg-secondary border-2 rounded-xl p-3 sm:p-4 transition-all duration-300 hover:shadow-md ${
               isSelected(paper.url)
                 ? "border-brand shadow-xs/100 shadow-brand/20 hover:shadow-initial"
                 : "border-accent/30 hover:border-accent/50"
             } ${
               isSelectMode
-                ? "cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+                ? "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
                 : ""
             }`}
             {...selectableCardProps(paper, props)}
