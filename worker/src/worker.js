@@ -68,5 +68,6 @@ function corsHeaders(request) {
     'Access-Control-Allow-Headers': 'Content-Type, Range',
     'Access-Control-Expose-Headers': 'Content-Length, Content-Type, Content-Range, Accept-Ranges',
     'Access-Control-Max-Age': '86400',
+    'Vary': 'Origin',
   };
 }
