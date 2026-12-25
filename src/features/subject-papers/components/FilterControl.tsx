@@ -57,7 +57,7 @@ function FilterDropdown({ filtersState }: { filtersState: PaperFiltersState }) {
               className={`px-2 py-1 text-xs rounded-md ${
                 filters.years.includes(year)
                   ? "bg-fill text-white"
-                  : "bg-secondary hover:bg-brand/10 hover:text-brand"
+                  : "bg-secondary hover:bg-brand/10 hover:text-brand-text"
               }`}
             >
               {year}
@@ -77,7 +77,7 @@ function FilterDropdown({ filtersState }: { filtersState: PaperFiltersState }) {
               className={`px-2 py-1 text-xs rounded-md ${
                 filters.examTypes.includes(examType)
                   ? "bg-fill text-white"
-                  : "bg-secondary hover:bg-brand/10 hover:text-brand"
+                  : "bg-secondary hover:bg-brand/10 hover:text-brand-text"
               }`}
             >
               {examType}

@@ -212,9 +212,9 @@ export default function PDFViewer({
               <div className="relative">
                 <div className="w-12 h-12 border-3 border-accent/20 border-t-brand rounded-full animate-spin" />
               </div>
-              <div className="text-center">
+              <div className="dark text-center">
                 <p className="text-content/80 text-sm font-medium">Loading PDF...</p>
-                <p className="text-content/50 text-xs mt-1">
+                <p className="text-content/70 text-xs mt-1">
                   {preview.received
                     ? formatProgress(preview.received, preview.total)
                     : "This may take a moment"}
@@ -224,9 +224,9 @@ export default function PDFViewer({
           )}
 
           {preview.failed && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 z-10 bg-neutral-900 px-6 text-center">
+            <div className="dark absolute inset-0 flex flex-col items-center justify-center gap-4 z-10 bg-neutral-900 px-6 text-center">
               <p className="text-content/80 text-sm font-medium">This paper could not be loaded</p>
-              <p className="text-content/50 text-xs max-w-sm">
+              <p className="text-content/70 text-xs max-w-sm">
                 The paper storage may be unreachable right now.
               </p>
               <div className="flex items-center gap-2">

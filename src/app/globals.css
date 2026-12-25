@@ -9,6 +9,7 @@
   --color-accent: var(--accent);
   --color-content: var(--content);
   --color-brand: var(--brand);
+  --color-brand-text: var(--brand-text);
   --color-fill: var(--color-blue-600);
   --color-fill-hover: var(--color-blue-700);
 }
@@ -92,6 +93,7 @@ html[data-restoring] #scrollable-content {
     --accent: #e6e6e6;
     --content: #262626;
     --brand: #3c83f6;
+    --brand-text: var(--color-blue-700);
   }
 
   .dark {
@@ -100,7 +102,13 @@ html[data-restoring] #scrollable-content {
     --accent: #333333;
     --content: #e6e6e6;
     --brand: #5593f7;
+    --brand-text: var(--brand);
   }
+}
+
+html [data-sonner-toaster][data-sonner-theme="light"] {
+  --error-text: var(--color-red-700);
+  --info-text: var(--color-blue-700);
 }
 
 body {

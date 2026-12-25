@@ -30,7 +30,7 @@ export default function EmptyPapers({ subject, totalCount, filtersState }: Empty
           className="w-48 sm:w-64 h-auto mb-6"
         />
         <h3 className="text-lg sm:text-xl font-semibold mb-2 text-center">No papers found</h3>
-        <p className="text-content/60 mb-4 text-sm sm:text-base text-center max-w-md">
+        <p className="text-content/70 mb-4 text-sm sm:text-base text-center max-w-md">
           {filtersState.isAnyFilterActive
             ? "No papers match the current filters."
             : `We couldn't find any papers for ${subject || "this subject"}. Please try another subject.`}

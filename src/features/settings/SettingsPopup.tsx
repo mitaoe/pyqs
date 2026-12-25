@@ -50,7 +50,7 @@ export default function SettingsPopup() {
       <div className="flex flex-col space-y-1">
         <button
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-          className="flex w-full items-center justify-between rounded-md p-2 text-sm text-content/80 transition-colors hover:bg-brand/10 hover:text-brand"
+          className="flex w-full items-center justify-between rounded-md p-2 text-sm text-content/80 transition-colors hover:bg-brand/10 hover:text-brand-text"
         >
           <span>Theme</span>
           {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
@@ -58,7 +58,7 @@ export default function SettingsPopup() {
         {hasMouse && (
           <button
             onClick={() => setCursorStyle(cursorStyle === "ghost" ? "default" : "ghost")}
-            className="flex w-full items-center justify-between rounded-md p-2 text-sm text-content/80 transition-colors hover:bg-brand/10 hover:text-brand"
+            className="flex w-full items-center justify-between rounded-md p-2 text-sm text-content/80 transition-colors hover:bg-brand/10 hover:text-brand-text"
           >
             <span>Cursor</span>
             {cursorStyle === "ghost" ? <Mouse size={16} /> : <ComputerTower size={16} />}
@@ -69,7 +69,7 @@ export default function SettingsPopup() {
           <button
             onClick={handleClearCache}
             disabled={isClearing || cacheCount === 0}
-            className="flex w-full flex-col items-start rounded-md p-2 text-sm text-red-500 transition-colors hover:bg-red-500/10 hover:text-red-400 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex w-full flex-col items-start rounded-md p-2 text-sm text-red-700 transition-colors hover:bg-red-500/10 dark:text-red-400 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <div className="flex w-full items-center justify-between">
               <span>{isClearing ? "Clearing..." : "Clear Cache"}</span>

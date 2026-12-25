@@ -14,7 +14,7 @@ export default function ClearFiltersButton({
   return (
     <button
       onClick={onClick}
-      className={`${size} bg-secondary text-content/80 hover:bg-brand/10 hover:text-brand transition-colors ${className ?? ""}`}
+      className={`${size} bg-secondary text-content/80 hover:bg-brand/10 hover:text-brand-text transition-colors ${className ?? ""}`}
     >
       Clear All Filters
     </button>
