@@ -2,8 +2,8 @@ import type { Page } from "@playwright/test"
 import {
   expect,
   openSubject,
+  openSubjectFromList,
   paperCards,
-  SUBJECT,
   SUBJECT_PAPER_COUNT,
   SUBJECT_URL,
   test,
@@ -25,15 +25,9 @@ async function pick2023(page: Page) {
   await expect(filtered(page)).toBeVisible()
 }
 
-async function openFromList(page: Page) {
-  await page.getByRole("link", { name: SUBJECT }).click()
-  await expect(paperCards(page).first()).toBeVisible()
-  await expect(page).toHaveURL(SUBJECT_URL)
-}
-
 test("filters survive Back to the list and Forward", async ({ page, appRequests }) => {
   await page.goto("/papers")
-  await openFromList(page)
+  await openSubjectFromList(page)
   await pick2023(page)
   const loaded = appRequests.length
 
@@ -58,13 +52,13 @@ test("filters survive a reload and a trip off the subject", async ({ page }) => 
 
 test("opening the subject afresh starts unfiltered", async ({ page }) => {
   await page.goto("/papers")
-  await openFromList(page)
+  await openSubjectFromList(page)
   await pick2023(page)
   await page.reload()
   await expect(filtered(page)).toBeVisible()
 
   await page.goto("/papers")
-  await openFromList(page)
+  await openSubjectFromList(page)
   await expect(all(page)).toBeVisible()
 })
 

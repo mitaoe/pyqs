@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test"
 import {
   expect,
   openSubject,
+  openSubjectFromList,
   paperCards,
   SUBJECT,
   SUBJECT_PAPER_COUNT,
@@ -21,9 +22,7 @@ const scrollTop = (page: Page) =>
 
 async function openFromList(page: Page) {
   await page.goto("/papers")
-  await page.getByRole("link", { name: SUBJECT }).click()
-  await expect(paperCards(page).first()).toBeVisible()
-  await expect(page).toHaveURL(SUBJECT_URL)
+  await openSubjectFromList(page)
 }
 
 async function expectList(page: Page) {
