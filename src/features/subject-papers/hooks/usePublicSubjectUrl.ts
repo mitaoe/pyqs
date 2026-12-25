@@ -11,10 +11,9 @@ export function usePublicSubjectUrl(subject: string) {
     const otherParams = new URLSearchParams(search)
     otherParams.delete("subject")
     const extra = otherParams.toString()
-    window.history.replaceState(
-      null,
-      "",
-      `${subjectHref(subject)}${extra ? `&${extra}` : ""}${hash}`,
-    )
+    const url = `${subjectHref(subject)}${extra ? `&${extra}` : ""}${hash}`
+    const routerState = window.history.state
+    window.history.replaceState(null, "", url)
+    if (!window.history.state) window.history.replaceState(routerState, "", url)
   }, [subject])
 }

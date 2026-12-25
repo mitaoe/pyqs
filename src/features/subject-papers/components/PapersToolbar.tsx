@@ -4,6 +4,7 @@ import { CheckSquare, GridFour, List, Square } from "@phosphor-icons/react"
 import type { PaperFiltersState } from "../hooks/usePaperFilters"
 import type { PaperSelectionState } from "../hooks/usePaperSelection"
 import type { ViewMode } from "../hooks/useViewMode"
+import ActiveFilters from "./ActiveFilters"
 import BackToSubjectsButton from "./BackToSubjectsButton"
 import FilterControl from "./FilterControl"
 import SelectModeControl, {
@@ -14,6 +15,7 @@ import SelectModeControl, {
 interface PapersToolbarProps {
   subject: string
   paperCount: number
+  totalCount: number
   filtersState: PaperFiltersState
   selection: PaperSelectionState
   viewMode: ViewMode
@@ -26,6 +28,7 @@ interface PapersToolbarProps {
 export default function PapersToolbar({
   subject,
   paperCount,
+  totalCount,
   filtersState,
   selection,
   viewMode,
@@ -84,7 +87,10 @@ export default function PapersToolbar({
               )}
             </button>
           ) : (
-            <span className="text-xs sm:text-sm text-content/80">{paperCount} papers</span>
+            <span className="text-xs sm:text-sm text-content/80">
+              {filtersState.isAnyFilterActive ? `${paperCount} of ${totalCount}` : paperCount}{" "}
+              papers
+            </span>
           )}
         </div>
 
@@ -133,6 +139,8 @@ export default function PapersToolbar({
           </button>
         </div>
       </div>
+
+      {filtersState.isAnyFilterActive && <ActiveFilters filtersState={filtersState} />}
     </div>
   )
 }

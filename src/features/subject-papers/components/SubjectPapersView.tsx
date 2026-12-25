@@ -47,6 +47,7 @@ export default function SubjectPapersView({
   const isEntering = useEntranceDelay(ENTRANCE_DELAY_MS)
   const { viewMode, setViewMode, toggleViewMode } = useViewMode()
   const { showTutorial, dismissTutorial } = useSelectTutorial()
+  usePublicSubjectUrl(subject)
   const overlayHistory = useOverlayHistory()
   const { previewUrl, openOverlay, closeOverlay, showPreview } = overlayHistory
   const filtersState = usePaperFilters(papers, overlayHistory)
@@ -57,8 +58,6 @@ export default function SubjectPapersView({
   const { download, isDownloading } = usePaperDownload()
   const batch = useBatchDownload(selection.selectedList, filters, selection.deselectDownloaded)
   const closePreview = useCallback(() => closeOverlay("preview"), [closeOverlay])
-
-  usePublicSubjectUrl(subject)
 
   useEffect(() => {
     scrollToTop()
@@ -80,7 +79,7 @@ export default function SubjectPapersView({
   }
 
   if (!filteredPapers.length) {
-    return <EmptyPapers subject={subject} filtersState={filtersState} />
+    return <EmptyPapers subject={subject} totalCount={papers.length} filtersState={filtersState} />
   }
 
   const previewPaper = papers.find((paper) => paper.url === previewUrl)
@@ -114,6 +113,7 @@ export default function SubjectPapersView({
       <PapersToolbar
         subject={subject}
         paperCount={filteredPapers.length}
+        totalCount={papers.length}
         filtersState={filtersState}
         selection={selection}
         viewMode={viewMode}

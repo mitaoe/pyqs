@@ -11,6 +11,7 @@ import {
   type PaperFilters,
 } from "@/features/catalog/papers"
 import type { PaperSummary } from "@/features/catalog/types"
+import { ensureEntryId, readEntryValue, writeEntryValue } from "@/lib/history-entry"
 import type { OverlayHistory } from "./useOverlayHistory"
 
 export interface FilterOptions {
@@ -18,11 +19,13 @@ export interface FilterOptions {
   examTypes: string[]
 }
 
+const VISIT = "paperVisit"
+
 export function usePaperFilters(
   papers: PaperSummary[],
   { isOpen, openOverlay, closeOverlay }: OverlayHistory,
 ) {
-  const [filters, setFilters] = useState<PaperFilters>(EMPTY_FILTERS)
+  const [filters, setFilters] = useState(() => readEntryValue<PaperFilters>(VISIT) ?? EMPTY_FILTERS)
   const showFilters = isOpen("filters")
 
   const filteredPapers = useMemo(() => filterPapers(papers, filters), [papers, filters])
@@ -31,6 +34,15 @@ export function usePaperFilters(
     () => ({ years: yearOptions(papers), examTypes: [...EXAM_TYPE_OPTIONS] }),
     [papers],
   )
+
+  useEffect(() => {
+    ensureEntryId(VISIT)
+  }, [])
+
+  const updateFilters = (next: PaperFilters) => {
+    writeEntryValue(VISIT, ensureEntryId(VISIT), next)
+    setFilters(next)
+  }
 
   useEffect(() => {
     if (!showFilters) return
@@ -54,8 +66,8 @@ export function usePaperFilters(
     toggleShowFilters: () => (showFilters ? closeOverlay : openOverlay)("filters"),
     closeFilters: () => closeOverlay("filters"),
     toggleFilter: (key: keyof PaperFilters, value: string) =>
-      setFilters((prev) => toggleFilterValue(prev, key, value)),
-    clearFilters: () => setFilters(EMPTY_FILTERS),
+      updateFilters(toggleFilterValue(filters, key, value)),
+    clearFilters: () => updateFilters(EMPTY_FILTERS),
   }
 }
 
