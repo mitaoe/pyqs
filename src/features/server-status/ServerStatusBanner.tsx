@@ -15,7 +15,7 @@ export default function ServerStatusBanner() {
   }
 
   return (
-    <div className="relative bg-yellow-500 dark:bg-yellow-600 text-yellow-950 dark:text-yellow-50 px-4 py-3 shadow-lg border-b-2 border-yellow-600 dark:border-yellow-700">
+    <div className="relative bg-yellow-500 dark:bg-yellow-600 text-yellow-950 px-4 py-3 shadow-lg border-b-2 border-yellow-600 dark:border-yellow-700">
       <div className="container mx-auto flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 flex-1">
           <Warning size={24} weight="fill" className="shrink-0" />
@@ -23,7 +23,7 @@ export default function ServerStatusBanner() {
             <p className="font-semibold text-sm sm:text-base">
               Paper Storage Is Currently Unreachable
             </p>
-            <p className="text-xs sm:text-sm mt-0.5 opacity-90">
+            <p className="text-xs sm:text-sm mt-0.5">
               The paper storage service is temporarily unavailable. Only papers saved on this device
               can be opened or downloaded until it&apos;s back online.
             </p>
@@ -32,7 +32,7 @@ export default function ServerStatusBanner() {
         <button
           onClick={handleRecheck}
           disabled={isChecking}
-          className="shrink-0 flex items-center gap-2 px-3 py-1.5 bg-yellow-950/20 dark:bg-yellow-50/20 hover:bg-yellow-950/30 dark:hover:bg-yellow-50/30 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium"
+          className="shrink-0 flex items-center gap-2 px-3 py-1.5 bg-yellow-950/20 dark:bg-yellow-50/20 hover:bg-yellow-950/25 dark:hover:bg-yellow-50/30 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium"
           aria-label="Recheck server status"
         >
           <ArrowClockwise size={16} weight="bold" className={isChecking ? "animate-spin" : ""} />
