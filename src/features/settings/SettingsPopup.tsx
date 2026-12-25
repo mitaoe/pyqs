@@ -6,10 +6,12 @@ import { Sun, Moon, Mouse, ComputerTower, Trash } from "@phosphor-icons/react"
 import { toast } from "sonner"
 import { useState, useEffect } from "react"
 import { getCacheManager } from "@/features/downloads/pdf-cache/manager"
+import { useHasMouse } from "@/hooks/useHasMouse"
 
 export default function SettingsPopup() {
   const { theme, setTheme } = useTheme()
   const { cursorStyle, setCursorStyle, clearAllCache } = useSettings()
+  const hasMouse = useHasMouse()
   const [isClearing, setIsClearing] = useState(false)
   const [cacheSize, setCacheSize] = useState<string>("0 B")
   const [cacheCount, setCacheCount] = useState<number>(0)
@@ -53,13 +55,15 @@ export default function SettingsPopup() {
           <span>Theme</span>
           {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
         </button>
-        <button
-          onClick={() => setCursorStyle(cursorStyle === "ghost" ? "default" : "ghost")}
-          className="flex w-full items-center justify-between rounded-md p-2 text-sm text-content/80 transition-colors hover:bg-brand/10 hover:text-brand"
-        >
-          <span>Cursor</span>
-          {cursorStyle === "ghost" ? <Mouse size={16} /> : <ComputerTower size={16} />}
-        </button>
+        {hasMouse && (
+          <button
+            onClick={() => setCursorStyle(cursorStyle === "ghost" ? "default" : "ghost")}
+            className="flex w-full items-center justify-between rounded-md p-2 text-sm text-content/80 transition-colors hover:bg-brand/10 hover:text-brand"
+          >
+            <span>Cursor</span>
+            {cursorStyle === "ghost" ? <Mouse size={16} /> : <ComputerTower size={16} />}
+          </button>
+        )}
 
         <div className="border-t border-accent/20 pt-1">
           <button

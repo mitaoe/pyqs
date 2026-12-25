@@ -115,15 +115,16 @@ export default function GhostCursor({ enabled = true }: GhostCursorProps) {
   useEffect(() => {
     if (!enabled) return
 
-    const updateMousePosition = (e: MouseEvent) => {
+    const updateMousePosition = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return
       mouseX.set(e.clientX)
       mouseY.set(e.clientY)
     }
 
-    window.addEventListener("mousemove", updateMousePosition)
+    window.addEventListener("pointermove", updateMousePosition)
 
     return () => {
-      window.removeEventListener("mousemove", updateMousePosition)
+      window.removeEventListener("pointermove", updateMousePosition)
     }
   }, [enabled, mouseX, mouseY])
 
