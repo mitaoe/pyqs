@@ -9,7 +9,6 @@ export interface PaperCollectionProps {
   onPreview: (paper: DescribedPaper) => void
   onDownload: (paper: DescribedPaper) => void
   isDownloading: (paper: DescribedPaper) => boolean
-  isServerDown: boolean
 }
 
 export function selectableCardProps(

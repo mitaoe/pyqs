@@ -59,12 +59,12 @@ export function useBatchDownload(
   }
 
   const start = async () => {
-    if (refuseWhenDown()) return
-
     if (selectedPapers.length === 0) {
       toast.error("No papers selected for download")
       return
     }
+
+    if (await refuseWhenDown(selectedPapers.slice(0, MAX_BATCH_PAPERS))) return
 
     if (selectedPapers.length === 1) {
       const paper = selectedPapers[0]
