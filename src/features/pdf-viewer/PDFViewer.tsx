@@ -65,12 +65,12 @@ export default function PDFViewer({
 
   useEffect(() => {
     const trigger = document.activeElement as HTMLElement | null
-    dialogRef.current?.focus()
+    dialogRef.current?.focus({ preventScroll: true })
     document.body.style.overflow = "hidden"
 
     return () => {
       document.body.style.overflow = ""
-      trigger?.focus?.()
+      trigger?.focus?.({ preventScroll: true })
     }
   }, [])
 
@@ -84,7 +84,7 @@ export default function PDFViewer({
 
   useEffect(() => {
     if (!dialogRef.current?.contains(document.activeElement)) {
-      dialogRef.current?.focus()
+      dialogRef.current?.focus({ preventScroll: true })
     }
   }, [paper.url])
 

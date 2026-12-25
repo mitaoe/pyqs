@@ -94,6 +94,19 @@ test("two quick Backs close the preview and then leave the subject", async ({ pa
   await expect(dialog(page)).toHaveCount(0)
 })
 
+test("a reload with the preview open leaves the list behind it where it was", async ({ page }) => {
+  await openSubject(page)
+  await previewButton(page).click()
+  await expect(dialog(page)).toBeVisible()
+
+  await page.reload()
+  await expect(dialog(page)).toBeFocused()
+  await expect(dialog(page)).toBeInViewport()
+  await page.goBack()
+  await expect(dialog(page)).toHaveCount(0)
+  expect(await scrollTop(page)).toBe(0)
+})
+
 test("the preview of a shared link survives a reload and Back closes it", async ({ page }) => {
   await openSubject(page)
   await previewButton(page).click()
