@@ -4,6 +4,7 @@ import {
   openSubject,
   openSubjectFromList,
   paperCards,
+  SUBJECT,
   SUBJECT_PAPER_COUNT,
   SUBJECT_URL,
   test,
@@ -48,6 +49,49 @@ test("filters survive a reload and a trip off the subject", async ({ page }) => 
   await page.goto("/")
   await page.goBack()
   await expect(filtered(page)).toBeVisible()
+})
+
+test("the view and the place survive a reload, then Back and Forward", async ({
+  page,
+  isMobile,
+}) => {
+  const list = page.locator("[data-papers-list]")
+  const container = page.locator("#scrollable-content")
+  const scrollTop = () => container.evaluate((element) => element.scrollTop)
+  const [usual, other] = isMobile ? ["list", "grid"] : ["grid", "list"]
+  const expectKept = async () => {
+    await expect(list).toHaveAttribute("data-view", other)
+    await expect.poll(scrollTop).toBe(600)
+  }
+
+  await page.goto("/papers")
+  await openSubjectFromList(page)
+  await page.getByRole("button", { name: isMobile ? "Toggle view mode" : "List view" }).click()
+  await expect(list).toHaveAttribute("data-view", other)
+  await container.evaluate(async (element) => {
+    element.scrollTop = 600
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  })
+
+  await page.reload()
+  await expectKept()
+  await page.goBack()
+  await expect(page).toHaveURL("/papers")
+  await page.goForward()
+  await expectKept()
+
+  await page.goto("/papers")
+  await container.evaluate((element) => {
+    element.scrollTop = element.scrollHeight
+  })
+  await expect.poll(scrollTop).toBeGreaterThan(200)
+  await page
+    .getByRole("link", { name: SUBJECT })
+    .evaluate((element: HTMLElement) => element.click())
+  await expect(page).toHaveURL(SUBJECT_URL)
+  await expect(list).toHaveAttribute("data-view", usual)
+  await expect(page.locator('#scrollable-content [style*="translateY"]')).toHaveCount(0)
+  expect(await scrollTop()).toBe(0)
 })
 
 test("opening the subject afresh starts unfiltered", async ({ page }) => {

@@ -1,18 +1,16 @@
 "use client"
 
-import { useCallback, useEffect, useLayoutEffect, useState } from "react"
+import { useCallback, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { AnimatePresence } from "motion/react"
 import { toast } from "sonner"
 import FadeIn from "@/components/animations/FadeIn"
-import { scrollToTop } from "@/components/layout/scroll-container"
 import { recordOpenedFromList } from "@/features/catalog/opened-from-list"
 import type { DescribedPaper } from "@/features/catalog/types"
 import PDFViewer from "@/features/pdf-viewer/PDFViewer"
 import { useServerStatus } from "@/features/server-status/ServerStatusProvider"
-import { useIsHydrated } from "@/hooks/useIsHydrated"
-import { showRestored } from "@/lib/history-entry"
 import { useBatchDownload } from "../hooks/useBatchDownload"
+import { useKeptPlace } from "../hooks/useKeptPlace"
 import { useOverlayHistory } from "../hooks/useOverlayHistory"
 import { usePaperDownload } from "../hooks/usePaperDownload"
 import { usePaperFilters } from "../hooks/usePaperFilters"
@@ -40,9 +38,7 @@ export default function SubjectPapersView({
 }: SubjectPapersViewProps) {
   const router = useRouter()
   const { isServerDown } = useServerStatus()
-  const isHydrated = useIsHydrated()
-  const [arrivedByNavigation] = useState(isHydrated)
-  const { viewMode, chosenViewMode, setViewMode } = useViewMode()
+  const { viewMode, changedViewMode, setViewMode } = useViewMode()
   usePublicSubjectUrl(subject)
   const overlayHistory = useOverlayHistory()
   const { previewUrl, openOverlay, closeOverlay, showPreview } = overlayHistory
@@ -58,18 +54,11 @@ export default function SubjectPapersView({
     paperDownload,
   )
   const closePreview = useCallback(() => closeOverlay("preview"), [closeOverlay])
+  useKeptPlace()
 
   useEffect(() => {
     recordOpenedFromList(subject)
   }, [subject])
-
-  useEffect(() => {
-    if (arrivedByNavigation) scrollToTop()
-  }, [arrivedByNavigation])
-
-  useLayoutEffect(() => {
-    if (isHydrated) showRestored()
-  }, [isHydrated])
 
   useEffect(() => {
     if (isKnownSubject) return
@@ -119,7 +108,7 @@ export default function SubjectPapersView({
       />
 
       <FadeIn>
-        <PaperCards key={chosenViewMode} view={viewMode} {...collectionProps} />
+        <PaperCards key={changedViewMode} view={viewMode} {...collectionProps} />
       </FadeIn>
 
       {selection.isSelectMode && selection.selectedCount > 0 && (

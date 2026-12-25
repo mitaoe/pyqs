@@ -51,6 +51,8 @@ function markRestoring(): void {
   const filters = saved("paperVisit")
   const isRestoring =
     saved("listVisit") > 0 ||
+    saved("paperPlace") > 0 ||
+    saved("paperView") !== null ||
     filters?.years.length > 0 ||
     filters?.examTypes.length > 0 ||
     window.history.state?.overlayEntry?.overlays.includes("selection")
