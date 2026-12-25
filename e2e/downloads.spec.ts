@@ -118,6 +118,16 @@ test("preview opens the PDF viewer and steps through papers", async ({ page, sto
   )
 })
 
+test("the preview shows a spinner until the viewer has loaded", async ({ page }) => {
+  await openSubject(page)
+  await page.route("https://mozilla.github.io/pdf.js/**", () => {})
+  await previewButton(paperCards(page).first()).click()
+
+  const spinner = page.getByRole("dialog").locator(".animate-spin")
+  await expect(spinner).toBeVisible()
+  await expect(spinner).toHaveCSS("border-top-width", "3px")
+})
+
 test("closing the preview twice in a row does not reach the page behind it", async ({
   page,
   hasTouch,

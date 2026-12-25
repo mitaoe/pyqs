@@ -231,7 +231,7 @@ export default function PDFViewer({
           {isLoading && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 z-10 bg-neutral-900">
               <div className="relative">
-                <div className="w-12 h-12 border-accent/20 border-t-brand rounded-full animate-spin" />
+                <div className="w-12 h-12 border-3 border-accent/20 border-t-brand rounded-full animate-spin" />
               </div>
               <div className="text-center">
                 <p className="text-content/80 text-sm font-medium">Loading PDF...</p>
