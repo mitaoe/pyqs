@@ -116,6 +116,42 @@ test("preview opens the PDF viewer and steps through papers", async ({ page, sto
   )
 })
 
+test("closing the preview twice in a row does not reach the page behind it", async ({
+  page,
+  hasTouch,
+}) => {
+  await openSubject(page)
+  await previewButton(paperCards(page).first()).click()
+  const close = page.getByRole("button", { name: "Close preview" })
+  await close.click({ trial: true })
+  const box = (await close.boundingBox())!
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+
+  const clicks = await page.evaluateHandle(() => {
+    const behind: string[] = []
+    const viewer = document.querySelector('[role="dialog"]')!
+    document.addEventListener(
+      "click",
+      (event) => {
+        const target = event.target as Element
+        if (viewer.contains(target)) return
+        event.preventDefault()
+        event.stopPropagation()
+        behind.push(target.closest("a, button")?.outerHTML ?? target.tagName)
+      },
+      true,
+    )
+    return behind
+  })
+  const press = () => (hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y))
+  await press()
+  await press()
+
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  expect(await clicks.jsonValue()).toEqual([])
+})
+
 test("when paper storage is down, a banner explains and downloads are disabled", async ({
   page,
   storage,

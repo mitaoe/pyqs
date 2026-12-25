@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useCallback, useRef } from "react"
+import { useState, useEffect, useLayoutEffect, useCallback, useRef } from "react"
 import {
   X,
   Download,
@@ -11,7 +11,7 @@ import {
 } from "@phosphor-icons/react"
 import type { PaperSummary } from "@/features/catalog/types"
 import { downloadFile } from "@/features/downloads/download-file"
-import { motion } from "motion/react"
+import { motion, useIsPresent } from "motion/react"
 
 interface PDFViewerProps {
   paper: PaperSummary
@@ -39,7 +39,9 @@ export default function PDFViewer({
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const overlayRef = useRef<HTMLDivElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
+  const isPresent = useIsPresent()
 
   const title = label ? `${label}: ${paper.fileName}` : paper.fileName
   const viewerUrl = `https://mozilla.github.io/pdf.js/web/viewer.html?file=${encodeURIComponent(paper.url)}`
@@ -70,6 +72,10 @@ export default function PDFViewer({
     setFailed(false)
     setAttempt((value) => value + 1)
   }, [])
+
+  useLayoutEffect(() => {
+    if (!isPresent) overlayRef.current?.removeAttribute("inert")
+  }, [isPresent])
 
   useEffect(() => {
     const trigger = document.activeElement as HTMLElement | null
@@ -129,6 +135,7 @@ export default function PDFViewer({
 
   return (
     <motion.div
+      ref={overlayRef}
       className="fixed inset-0 z-50 flex items-center justify-center"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
