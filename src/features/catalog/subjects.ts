@@ -21,27 +21,6 @@ export function resolveSubject(subjects: string[], name: string): string | null 
   return subjects.find((subject) => subject.toLowerCase() === wanted) ?? null
 }
 
-export function searchSubjects(subjects: string[], query: string, limit: number = 10): string[] {
-  if (!subjects.length || !query.trim()) {
-    return []
-  }
-
-  const searchTerm = query.toLowerCase()
-
-  return subjects
-    .filter((subject) => subject.toLowerCase().includes(searchTerm))
-    .sort((a, b) => {
-      const aStartsWith = a.toLowerCase().startsWith(searchTerm)
-      const bStartsWith = b.toLowerCase().startsWith(searchTerm)
-
-      if (aStartsWith && !bStartsWith) return -1
-      if (!aStartsWith && bStartsWith) return 1
-
-      return a.localeCompare(b)
-    })
-    .slice(0, limit)
-}
-
 export function groupSubjectsByLetter(subjects: string[]): Record<string, string[]> {
   const grouped: Record<string, string[]> = {}
 
@@ -70,18 +49,19 @@ export function getHighlightedText(
   text: string,
   query: string,
 ): { prefix: string; highlight: string; suffix: string } {
-  if (!query) {
+  const term = query.trim().toLowerCase()
+  if (!term) {
     return { prefix: text, highlight: "", suffix: "" }
   }
 
-  const index = text.toLowerCase().indexOf(query.toLowerCase())
+  const index = text.toLowerCase().indexOf(term)
   if (index === -1) {
     return { prefix: text, highlight: "", suffix: "" }
   }
 
   return {
     prefix: text.substring(0, index),
-    highlight: text.substring(index, index + query.length),
-    suffix: text.substring(index + query.length),
+    highlight: text.substring(index, index + term.length),
+    suffix: text.substring(index + term.length),
   }
 }

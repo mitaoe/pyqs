@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useRef, useMemo } from "react"
 import { MagnifyingGlass, XCircle } from "@phosphor-icons/react"
-import { searchSubjects, getHighlightedText } from "@/features/catalog/subjects"
+import { searchSubjects } from "@/features/catalog/subject-search"
+import { getHighlightedText } from "@/features/catalog/subjects"
 import { useSubjectNavigation } from "../useSubjectNavigation"
 
 interface SubjectSearchBoxProps {
@@ -19,6 +20,8 @@ export default function SubjectSearchBox({ subjects }: SubjectSearchBoxProps) {
   const selectedItemRef = useRef<HTMLLIElement>(null)
 
   const suggestions = useMemo(() => searchSubjects(subjects, searchQuery), [subjects, searchQuery])
+
+  const hasNoResults = searchQuery.trim() !== "" && suggestions.length === 0
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -70,9 +73,10 @@ export default function SubjectSearchBox({ subjects }: SubjectSearchBoxProps) {
         highlight((selectedIndex - 1 + suggestions.length) % suggestions.length)
       }
     } else if (e.key === "Enter") {
-      if (selectedIndex >= 0 && selectedIndex < suggestions.length) {
+      const subject = suggestions[Math.max(selectedIndex, 0)]
+      if (subject) {
         e.preventDefault()
-        handleSelectSubject(suggestions[selectedIndex])
+        handleSelectSubject(subject)
       }
     }
   }
@@ -114,6 +118,17 @@ export default function SubjectSearchBox({ subjects }: SubjectSearchBoxProps) {
           >
             <XCircle size={22} weight="fill" />
           </button>
+        )}
+      </div>
+
+      <div role="status">
+        {showSuggestions && hasNoResults && (
+          <div
+            ref={suggestionsRef}
+            className="absolute z-50 mt-1 w-full rounded-md border border-accent bg-secondary px-4 py-3.5 text-content/80 shadow-lg"
+          >
+            No subjects found
+          </div>
         )}
       </div>
 
