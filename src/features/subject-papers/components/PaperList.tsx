@@ -25,27 +25,25 @@ export default function PaperList({
           <div
             data-paper-file={paper.fileName}
             className={`flex items-center justify-between bg-secondary border-2 rounded-xl p-3 sm:p-4 transition-all duration-300 hover:shadow-md ${
-              isSelected(paper.fileName)
+              isSelected(paper.url)
                 ? "border-brand shadow-xs/100 shadow-brand/20 hover:shadow-initial"
                 : "border-accent/30 hover:border-accent/50"
             } ${isSelectMode ? "cursor-pointer" : ""}`}
-            onClick={isSelectMode ? () => onToggleSelected(paper.fileName) : undefined}
+            onClick={isSelectMode ? () => onToggleSelected(paper.url) : undefined}
             onContextMenu={(e) => e.preventDefault()}
           >
             <div className="flex items-center gap-3 sm:gap-4 max-w-[70%]">
               {isSelectMode ? (
                 <div
                   className={`w-5 h-5 shrink-0 rounded-sm flex items-center justify-center transition-colors duration-200 ${
-                    isSelected(paper.fileName)
-                      ? "bg-brand text-white"
-                      : "bg-primary/40 text-content/80"
+                    isSelected(paper.url) ? "bg-brand text-white" : "bg-primary/40 text-content/80"
                   }`}
                   onClick={(e) => {
                     e.stopPropagation()
-                    onToggleSelected(paper.fileName)
+                    onToggleSelected(paper.url)
                   }}
                 >
-                  {isSelected(paper.fileName) ? (
+                  {isSelected(paper.url) ? (
                     <CheckSquare size={14} weight="fill" />
                   ) : (
                     <Square size={14} weight="regular" />

@@ -74,6 +74,21 @@ describe("batchDownloadPapers", () => {
     expect(await zip.file("Paper 2.pdf")!.async("string")).toBe("cached-2")
   })
 
+  it("zips papers that share a file name under separate names", async () => {
+    const regular = { ...paper(1), fileName: "Same.pdf" }
+    const reExam = { ...paper(2), fileName: "Same.pdf" }
+    cache.set(reExam.url, bytes("re-exam"))
+
+    const { result, last } = await run([regular, reExam])
+
+    expect(result).toBe(true)
+    expect(last).toMatchObject({ currentPaper: "2 papers downloaded" })
+    const zip = await JSZip.loadAsync(await saved[0].blob.arrayBuffer())
+    expect(Object.keys(zip.files).sort()).toEqual(["Same (2).pdf", "Same.pdf"])
+    expect(await zip.file("Same.pdf")!.async("string")).toBe(`pdf:${regular.url}`)
+    expect(await zip.file("Same (2).pdf")!.async("string")).toBe("re-exam")
+  })
+
   it("reports progress that only moves forward through the phases", async () => {
     const { updates } = await run([paper(1), paper(2)])
     const order = ["preparing", "downloading", "processing", "sending", "complete"]

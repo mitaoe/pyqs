@@ -29,11 +29,11 @@ export default function PaperGrid({
           <div
             data-paper-file={paper.fileName}
             className={`bg-secondary border-2 rounded-xl p-4 sm:p-5 flex flex-col justify-between transition-all duration-300 hover:shadow-lg h-full ${
-              isSelected(paper.fileName)
+              isSelected(paper.url)
                 ? "border-brand shadow-md/100 shadow-brand/20 hover:shadow-initial"
                 : "border-accent/30 hover:border-accent/50"
             } ${isSelectMode ? "cursor-pointer" : ""}`}
-            onClick={isSelectMode ? () => onToggleSelected(paper.fileName) : undefined}
+            onClick={isSelectMode ? () => onToggleSelected(paper.url) : undefined}
             onContextMenu={(e) => e.preventDefault()}
           >
             <div className="mb-4">
@@ -49,12 +49,12 @@ export default function PaperGrid({
                 {isSelectMode && (
                   <div
                     className={`w-5 h-5 rounded-sm flex items-center justify-center transition-colors duration-200 ${
-                      isSelected(paper.fileName)
+                      isSelected(paper.url)
                         ? "bg-blue-600 text-white"
                         : "bg-primary/40 text-content/80"
                     }`}
                   >
-                    {isSelected(paper.fileName) ? (
+                    {isSelected(paper.url) ? (
                       <CheckSquare size={14} weight="fill" />
                     ) : (
                       <Square size={14} weight="regular" />

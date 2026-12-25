@@ -13,7 +13,7 @@ export function usePaperSelection(visiblePapers: PaperSummary[]) {
   )
 
   const selectedList = useMemo(
-    () => visiblePapers.filter((paper) => selectedPapers[paper.fileName]),
+    () => visiblePapers.filter((paper) => selectedPapers[paper.url]),
     [visiblePapers, selectedPapers],
   )
 
@@ -24,7 +24,7 @@ export function usePaperSelection(visiblePapers: PaperSummary[]) {
     if (isSelectMode) {
       const stillVisible: Record<string, boolean> = {}
       visiblePapers.forEach((paper) => {
-        if (selectedPapers[paper.fileName]) stillVisible[paper.fileName] = true
+        if (selectedPapers[paper.url]) stillVisible[paper.url] = true
       })
       if (Object.keys(stillVisible).length !== Object.keys(selectedPapers).length) {
         setSelectedPapers(stillVisible)
@@ -37,8 +37,8 @@ export function usePaperSelection(visiblePapers: PaperSummary[]) {
     if (isSelectMode) setSelectedPapers({})
   }
 
-  const togglePaper = (fileName: string) => {
-    setSelectedPapers((prev) => ({ ...prev, [fileName]: !prev[fileName] }))
+  const togglePaper = (url: string) => {
+    setSelectedPapers((prev) => ({ ...prev, [url]: !prev[url] }))
   }
 
   const allSelected = selectedCount === visiblePapers.length && visiblePapers.length > 0
@@ -49,7 +49,7 @@ export function usePaperSelection(visiblePapers: PaperSummary[]) {
     } else {
       const everything: Record<string, boolean> = {}
       visiblePapers.forEach((paper) => {
-        everything[paper.fileName] = true
+        everything[paper.url] = true
       })
       setSelectedPapers(everything)
     }
@@ -62,7 +62,7 @@ export function usePaperSelection(visiblePapers: PaperSummary[]) {
 
   return {
     isSelectMode,
-    isSelected: (fileName: string) => Boolean(selectedPapers[fileName]),
+    isSelected: (url: string) => Boolean(selectedPapers[url]),
     selectedCount,
     selectedList,
     allSelected,

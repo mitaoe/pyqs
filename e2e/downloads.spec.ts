@@ -50,6 +50,25 @@ test("selected papers download as one ZIP with progress", async ({ page }) => {
   ).toBeVisible()
 })
 
+test("papers that share a file name are listed, selected and zipped separately", async ({
+  page,
+}) => {
+  await openSubject(page, "/papers?subject=Engineering%20Chemistry")
+  const name = "FE-BTech_Chemistry_SEM I_DEC 2016"
+  const sameName = page.locator(`[data-paper-file="${name}.pdf"]`)
+  await expect(sameName).toHaveCount(2)
+
+  await page.getByRole("button", { name: "Enter selection mode" }).locator(visible).click()
+  await sameName.first().click()
+  await expect(page.getByRole("button", { name: "Download 1 Paper" })).toBeVisible()
+  await sameName.last().click()
+
+  const download = page.waitForEvent("download")
+  await page.getByRole("button", { name: "Download 2 Papers" }).click()
+  const zip = await JSZip.loadAsync(await readFile((await (await download).path())!))
+  expect(Object.keys(zip.files).sort()).toEqual([`${name} (2).pdf`, `${name}.pdf`])
+})
+
 test("select all picks every visible paper", async ({ page }) => {
   await openSubject(page)
   await page.getByRole("button", { name: "Enter selection mode" }).locator(visible).click()
