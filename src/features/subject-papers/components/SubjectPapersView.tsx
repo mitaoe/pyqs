@@ -50,7 +50,7 @@ export default function SubjectPapersView({
   const labelsByUrl = useMemo(() => sameNameLabels(papers), [papers])
   const selection = usePaperSelection(filteredPapers)
   const { download, isDownloading } = usePaperDownload()
-  const batch = useBatchDownload(selection.selectedList, filters, selection.exitSelectMode)
+  const batch = useBatchDownload(selection.selectedList, filters, selection.deselectDownloaded)
   const [previewPaper, setPreviewPaper] = useState<PaperSummary | null>(null)
 
   usePublicSubjectUrl(subject)

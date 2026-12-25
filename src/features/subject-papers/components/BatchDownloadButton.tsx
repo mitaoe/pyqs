@@ -1,6 +1,7 @@
 "use client"
 
 import { Download, FileZip } from "@phosphor-icons/react"
+import { MAX_BATCH_PAPERS } from "@/features/downloads/batch-download"
 
 interface BatchDownloadButtonProps {
   selectedCount: number
@@ -26,7 +27,8 @@ export default function BatchDownloadButton({
           <FileZip size={20} weight="duotone" />
         )}
         <span>
-          Download {selectedCount} {selectedCount === 1 ? "Paper" : "Papers"}
+          Download {selectedCount > MAX_BATCH_PAPERS && `${MAX_BATCH_PAPERS} of `}
+          {selectedCount} {selectedCount === 1 ? "Paper" : "Papers"}
         </span>
       </button>
     </div>

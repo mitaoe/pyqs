@@ -83,9 +83,36 @@ test("select all picks every visible paper", async ({ page }) => {
   await openSubject(page)
   await page.getByRole("button", { name: "Enter selection mode" }).locator(visible).click()
   await page.getByRole("button", { name: "Select All" }).click()
-  await expect(page.getByRole("button", { name: "Download 60 Papers" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Download 50 of 60 Papers" })).toBeVisible()
   await page.getByRole("button", { name: "Deselect All" }).click()
   await expect(page.getByRole("button", { name: /Download \d+ Papers?/ })).toHaveCount(0)
+})
+
+test("more than 50 selected papers download in two ZIPs without unticking any", async ({
+  page,
+}) => {
+  await openSubject(page)
+  await page.getByRole("button", { name: "Enter selection mode" }).locator(visible).click()
+  await page.getByRole("button", { name: "Select All" }).click()
+
+  const zipped: string[] = []
+  for (const [label, count] of [
+    ["Download 50 of 60 Papers", 50],
+    ["Download 10 Papers", 10],
+  ] as const) {
+    const download = page.waitForEvent("download")
+    await page.getByRole("button", { name: label }).click()
+    const zip = await JSZip.loadAsync(await readFile((await (await download).path())!))
+    const names = Object.keys(zip.files)
+    expect(names).toHaveLength(count)
+    zipped.push(...names)
+    await expect(page.getByRole("heading", { name: "Download Complete" })).toHaveCount(0)
+  }
+
+  expect(new Set(zipped).size).toBe(60)
+  await expect(
+    page.getByRole("button", { name: "Enter selection mode" }).locator(visible),
+  ).toBeVisible()
 })
 
 test("preview opens the PDF viewer and steps through papers", async ({ page, storage }) => {

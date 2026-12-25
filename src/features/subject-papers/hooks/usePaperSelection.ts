@@ -55,9 +55,11 @@ export function usePaperSelection(visiblePapers: PaperSummary[]) {
     }
   }
 
-  const exitSelectMode = () => {
-    setIsSelectMode(false)
-    setSelectedPapers({})
+  const deselectDownloaded = (downloaded: PaperSummary[]) => {
+    const remaining = { ...selectedPapers }
+    downloaded.forEach((paper) => delete remaining[paper.url])
+    setSelectedPapers(remaining)
+    if (!Object.values(remaining).some(Boolean)) setIsSelectMode(false)
   }
 
   return {
@@ -69,7 +71,7 @@ export function usePaperSelection(visiblePapers: PaperSummary[]) {
     toggleSelectMode,
     togglePaper,
     toggleAll,
-    exitSelectMode,
+    deselectDownloaded,
   }
 }
 
