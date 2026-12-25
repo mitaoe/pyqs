@@ -8,6 +8,40 @@ const dialog = (page: Page) => page.getByRole("dialog")
 const drawnPage = (page: Page) => page.frameLocator("[role=dialog] iframe").locator(".page canvas")
 const paperRequests = (requests: string[]) => requests.filter((url) => url.endsWith(".pdf"))
 
+declare global {
+  interface Window {
+    viewerFetches?: string[]
+    viewerFilesRead?: number
+    releaseViewerFetches?: () => void
+  }
+}
+
+async function recordViewerFetches(page: Page, { hold = false } = {}) {
+  await page.addInitScript((hold) => {
+    const realFetch = window.fetch.bind(window)
+    const released = new Promise<void>((resolve) => {
+      window.releaseViewerFetches = resolve
+    })
+    window.viewerFetches = []
+    window.viewerFilesRead = 0
+    window.fetch = async (input, init) => {
+      const { pathname } = new URL(
+        String(input instanceof Request ? input.url : input),
+        location.href,
+      )
+      if (!pathname.startsWith("/pdfjs/")) return realFetch(input, init)
+      window.viewerFetches!.push(`${pathname.split("/").pop()} ${init?.cache}`)
+      if (hold) await released
+      const response = await realFetch(input, init)
+      const read = response.blob.bind(response)
+      response.blob = () => read().finally(() => window.viewerFilesRead!++)
+      return response
+    }
+  }, hold)
+}
+
+const viewerFetches = (page: Page) => page.evaluate(() => window.viewerFetches!)
+
 async function downloadFromPreview(page: Page) {
   const download = page.waitForEvent("download")
   await dialog(page).getByRole("button", { name: "Download paper" }).click()
@@ -183,14 +217,7 @@ test("Try again refetches the viewer's files only when the viewer failed", async
   page,
   storage,
 }) => {
-  const refetched: string[] = []
-  page.on("request", (request) => {
-    const { pathname } = new URL(request.url())
-    const isViewerCode = /\/pdfjs\/.*\/(viewer\.html|viewer\.mjs|pdf\.mjs|pdf\.worker\.mjs)$/
-    if (request.resourceType() === "fetch" && isViewerCode.test(pathname)) {
-      refetched.push(pathname.split("/").pop()!)
-    }
-  })
+  await recordViewerFetches(page)
   let viewerRequests = 0
   await page.route("**/pdfjs/**/viewer.mjs", (route) =>
     viewerRequests++ === 0 ? route.fulfill({ status: 404, body: "" }) : route.fallback(),
@@ -201,18 +228,45 @@ test("Try again refetches the viewer's files only when the viewer failed", async
   await previewButton(page).click()
   await tryAgain.click()
   await expect(drawnPage(page)).toBeVisible()
-  expect(refetched).toEqual(
-    expect.arrayContaining(["viewer.html", "viewer.mjs", "pdf.mjs", "pdf.worker.mjs"]),
+  expect(await viewerFetches(page)).toEqual(
+    expect.arrayContaining(
+      ["viewer.html", "viewer.mjs", "pdf.mjs", "pdf.worker.mjs"].map((file) => `${file} reload`),
+    ),
   )
   await page.keyboard.press("Escape")
   await expect(dialog(page)).toHaveCount(0)
 
-  refetched.length = 0
+  const fetched = (await viewerFetches(page)).length
   storage.isUp = false
   await previewButton(page, 1).click()
   await expect(tryAgain).toBeVisible()
   storage.isUp = true
   await tryAgain.click()
   await expect(drawnPage(page)).toBeVisible()
-  expect(refetched).toEqual([])
+  expect(await viewerFetches(page)).toHaveLength(fetched)
+})
+
+test("a late Try again leaves the preview opened after it alone", async ({ page }) => {
+  await recordViewerFetches(page, { hold: true })
+  let viewerRequests = 0
+  await page.route("**/pdfjs/**/viewer.mjs", (route) =>
+    viewerRequests++ === 0 ? route.fulfill({ status: 404, body: "" }) : route.fallback(),
+  )
+  await openSubject(page)
+
+  await previewButton(page).click()
+  await dialog(page).getByRole("button", { name: "Try again" }).click()
+  await dialog(page).getByRole("button", { name: "Next PDF" }).click()
+  await dialog(page).getByRole("button", { name: "Previous PDF" }).click()
+  await expect(drawnPage(page)).toBeVisible()
+  const viewer = await dialog(page).locator("iframe").elementHandle()
+
+  await page.evaluate(() => window.releaseViewerFetches!())
+  await expect
+    .poll(() => page.evaluate(() => window.viewerFilesRead))
+    .toBe((await viewerFetches(page)).length)
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  )
+  expect(await viewer!.evaluate((frame) => frame.isConnected)).toBe(true)
 })

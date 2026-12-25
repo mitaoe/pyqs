@@ -102,6 +102,7 @@ export function usePreviewDocument(paper: PaperSummary, onFailure?: () => void) 
 
     return () => {
       controller.abort()
+      abortRef.current = null
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
   }, [key, onFailure])
@@ -169,8 +170,10 @@ export function usePreviewDocument(paper: PaperSummary, onFailure?: () => void) 
     },
     retry: async () => {
       if (viewerFailed) {
+        const preview = abortRef.current
         update(key, { refreshing: true })
         await refreshViewerFiles()
+        if (abortRef.current !== preview) return
       }
       setRetry({ url: paper.url, attempt: attempt + 1 })
     },
