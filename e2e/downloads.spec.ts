@@ -211,3 +211,52 @@ test("when paper storage is down, a banner explains and downloads are disabled",
   await expect(page.getByText("Paper Storage Is Currently Unreachable")).toHaveCount(0)
   await expect(downloadButton(paperCards(page).first())).toBeEnabled()
 })
+
+test("papers already saved on the device stay listed and download without the network", async ({
+  page,
+  storage,
+}) => {
+  await openSubject(page)
+  const card = paperCards(page).first()
+  const save = async () => {
+    const download = page.waitForEvent("download")
+    await downloadButton(card).click()
+    await download
+  }
+  await save()
+
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const request = indexedDB.open("mitaoe-pyqs-cache", 1)
+      request.onsuccess = () => resolve(request.result)
+    })
+    const transaction = db.transaction("pdfs", "readwrite")
+    for (const id of ["earlier-1", "earlier-2"]) {
+      const data = new ArrayBuffer(1024 * 1024)
+      const date = new Date()
+      transaction.objectStore("pdfs").put({
+        id,
+        url: id,
+        fileName: id,
+        data,
+        subject: "Computer Networks",
+        year: "2024",
+        cachedAt: date,
+        lastAccessed: date,
+        size: data.byteLength,
+      })
+    }
+    await new Promise((resolve) => (transaction.oncomplete = resolve))
+    db.close()
+    localStorage.removeItem("pdf-cache-sizes")
+  })
+  await page.reload()
+
+  const requested = () => storage.requests.filter((url) => url.endsWith(".pdf")).length
+  const before = requested()
+  await save()
+  expect(requested()).toBe(before)
+
+  await page.getByRole("button", { name: "Open settings" }).click()
+  await expect(page.getByRole("button", { name: "Clear Cache" })).toContainText("3 papers • 2 MB")
+})
