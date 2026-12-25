@@ -1,5 +1,13 @@
 import type { Page } from "@playwright/test"
-import { expect, openSubject, paperCards, SUBJECT, SUBJECT_URL, test } from "./fixtures"
+import {
+  expect,
+  openSubject,
+  openSubjectFromList,
+  paperCards,
+  SUBJECT,
+  SUBJECT_URL,
+  test,
+} from "./fixtures"
 
 const visible = "visible=true"
 const enter = (page: Page) =>
@@ -10,9 +18,7 @@ const download = (page: Page) => page.getByRole("button", { name: /Download .*Pa
 
 async function openFromList(page: Page) {
   await page.goto("/papers")
-  await page.getByRole("link", { name: SUBJECT }).click()
-  await expect(paperCards(page).first()).toBeVisible()
-  await expect(page).toHaveURL(SUBJECT_URL)
+  await openSubjectFromList(page)
 }
 
 test("the select button is labelled and no tip covers the papers", async ({ page }) => {
