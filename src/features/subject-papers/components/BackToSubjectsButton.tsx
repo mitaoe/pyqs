@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ArrowLeft } from "@phosphor-icons/react"
 import { scrollToTop } from "@/components/layout/scroll-container"
@@ -9,8 +10,11 @@ export default function BackToSubjectsButton() {
   const router = useRouter()
 
   return (
-    <button
-      onClick={() => {
+    <Link
+      href="/papers"
+      prefetch={false}
+      onNavigate={(event) => {
+        event.preventDefault()
         if (goBackToList()) return
         scrollToTop()
         router.push("/papers")
@@ -19,6 +23,6 @@ export default function BackToSubjectsButton() {
       aria-label="Back to Subjects"
     >
       <ArrowLeft size={18} weight="bold" />
-    </button>
+    </Link>
   )
 }

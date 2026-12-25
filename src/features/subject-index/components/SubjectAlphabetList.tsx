@@ -1,8 +1,14 @@
 "use client"
 
 import { useState, useMemo } from "react"
+import Link from "next/link"
 import { motion } from "motion/react"
-import { ALPHABET, groupSubjectsByLetter, getAvailableLetters } from "@/features/catalog/subjects"
+import {
+  ALPHABET,
+  groupSubjectsByLetter,
+  getAvailableLetters,
+  publicSubjectHref,
+} from "@/features/catalog/subjects"
 import { useIsHydrated } from "@/hooks/useIsHydrated"
 import { useSubjectNavigation } from "../useSubjectNavigation"
 
@@ -103,13 +109,18 @@ export default function SubjectAlphabetList({ subjects }: SubjectsProps) {
                     className="group"
                   >
                     <div className="inline-block relative w-full">
-                      <button
-                        onClick={() => openSubject(subject)}
+                      <Link
+                        href={publicSubjectHref(subject)}
+                        prefetch={false}
+                        onNavigate={(event) => {
+                          event.preventDefault()
+                          openSubject(subject)
+                        }}
                         {...prefetchHandlers(subject)}
-                        className="text-left py-2.5 px-2.5 text-content transition-colors duration-200 w-full text-base sm:text-lg font-medium group-hover:text-brand-text"
+                        className="inline-block text-left py-2.5 px-2.5 text-content transition-colors duration-200 w-full text-base sm:text-lg font-medium group-hover:text-brand-text"
                       >
                         {subject}
-                      </button>
+                      </Link>
                       <div className="absolute bottom-0 left-0 w-full h-[1.5px] overflow-hidden">
                         <div className="w-full h-full bg-brand transform translate-x-[-101%] group-hover:translate-x-0 transition-transform duration-300 ease-out" />
                       </div>

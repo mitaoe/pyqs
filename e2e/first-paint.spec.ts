@@ -34,7 +34,7 @@ test.describe("with scripts off", () => {
     expect(await isPainted(page.getByRole("link", { name: "Search Papers" }))).toBe(true)
 
     await page.goto("/papers")
-    expect(await isPainted(page.getByRole("button", { name: SUBJECT }))).toBe(true)
+    expect(await isPainted(page.getByRole("link", { name: SUBJECT }))).toBe(true)
 
     await page.goto(SUBJECT_URL)
     const cards = paperCards(page)
@@ -83,4 +83,17 @@ test("a search typed before the scripts arrive still suggests subjects", async (
   releaseScripts()
 
   await expect(page.getByRole("listitem").filter({ hasText: SUBJECT })).toBeVisible()
+})
+
+test("a subject and the back arrow work before the scripts arrive", async ({ page }) => {
+  await page.route("**/_next/static/**/*.js", () => {})
+
+  await page.goto("/papers", { waitUntil: "commit" })
+  await page.getByRole("link", { name: SUBJECT }).click()
+  await expect(page).toHaveURL(SUBJECT_URL)
+  await expect(paperCards(page).first()).toBeVisible()
+
+  await page.getByRole("link", { name: "Back to Subjects" }).click()
+  await expect(page).toHaveURL("/papers")
+  await expect(page.getByRole("link", { name: SUBJECT })).toBeVisible()
 })

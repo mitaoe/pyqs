@@ -21,7 +21,7 @@ const scrollTop = (page: Page) =>
 
 async function openFromList(page: Page) {
   await page.goto("/papers")
-  await page.getByRole("button", { name: SUBJECT }).click()
+  await page.getByRole("link", { name: SUBJECT }).click()
   await expect(paperCards(page).first()).toBeVisible()
   await expect(page).toHaveURL(SUBJECT_URL)
 }
@@ -163,7 +163,7 @@ test("a tap outside the filter panel only closes it", async ({ page }) => {
   await filterButton(page).click()
   await expect(filtersHeading(page)).toBeVisible()
 
-  await page.getByRole("button", { name: "Back to Subjects" }).click()
+  await page.getByRole("link", { name: "Back to Subjects" }).click()
   await expect(filtersHeading(page)).toHaveCount(0)
   await expect(page).toHaveURL(SUBJECT_URL)
   await expect(paperCards(page)).toHaveCount(SUBJECT_PAPER_COUNT)

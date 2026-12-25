@@ -3,8 +3,8 @@ import { expect, openSubject, paperCards, SUBJECT, SUBJECT_URL, test } from "./f
 
 const PLACE = 150
 
-const subjectButton = (page: Page) => page.getByRole("button", { name: SUBJECT })
-const arrow = (page: Page) => page.getByRole("button", { name: "Back to Subjects" })
+const subjectButton = (page: Page) => page.getByRole("link", { name: SUBJECT })
+const arrow = (page: Page) => page.getByRole("link", { name: "Back to Subjects" })
 const scrollTop = (page: Page) =>
   page.locator("#scrollable-content").evaluate((element) => element.scrollTop)
 const scrollToPlace = (page: Page, place = PLACE) =>
@@ -89,7 +89,7 @@ test("Back after a search keeps the place the search box scrolled to", async ({ 
   const place = await scrollTop(page)
   await page
     .getByRole("listitem")
-    .getByRole("button")
+    .getByRole("link")
     .evaluate((element: HTMLElement) => element.click())
   await expect(page).toHaveURL(SUBJECT_URL)
   await expect(paperCards(page).first()).toBeVisible()
