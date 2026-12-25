@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import * as cheerio from "cheerio";
 import {
     branchMappings,
     yearMappings,
@@ -13,6 +12,7 @@ import DirectoryModel from "@/models/Directory";
 import dotenv from "dotenv";
 import { parseCatalogYear } from "./year";
 import { isPdfPath } from "./pdf";
+import { parseLinks } from "./listing";
 
 dotenv.config();
 
@@ -131,12 +131,9 @@ function parseDirectoryListing(
     currentPath: string
 ): DirectoryItem[] {
     const items: DirectoryItem[] = [];
-    const $ = cheerio.load(html);
 
-    $("a").each((_, link) => {
-        const $link = $(link);
-        const href = $link.attr("href");
-        const name = $link.text().trim();
+    parseLinks(html).forEach(({ href, text }) => {
+        const name = text.trim();
 
         if (name === "[To Parent Directory]" || !href) {
             return;
