@@ -46,12 +46,7 @@ export const test = base.extend<{ storage: Storage; appRequests: string[] }>({
   },
 
   page: async ({ page }, use) => {
-    await page.addInitScript(() => {
-      localStorage.setItem("cursor-style", "default")
-      if (!sessionStorage.getItem("keep-tutorial")) {
-        localStorage.setItem("papers_select_tutorial_seen", "true")
-      }
-    })
+    await page.addInitScript(() => localStorage.setItem("cursor-style", "default"))
     await use(page)
   },
 })

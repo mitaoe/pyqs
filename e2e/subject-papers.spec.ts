@@ -64,24 +64,6 @@ test("phones get the list view", async ({ page, isMobile }) => {
   await expect(card.getByRole("button", { name: "Download" })).toBeVisible()
 })
 
-test("the select-mode tip shows once", async ({ page }) => {
-  await page.evaluate(() => {
-    sessionStorage.setItem("keep-tutorial", "1")
-    localStorage.removeItem("papers_select_tutorial_seen")
-  })
-  await page.reload()
-
-  const gotIt = page.getByRole("button", { name: "Got it!" }).locator("visible=true")
-  await expect(gotIt).toBeVisible()
-  await gotIt.click()
-  await expect(gotIt).toHaveCount(0)
-
-  await page.reload()
-  await expect(paperCards(page).first()).toBeVisible()
-  await page.waitForTimeout(2000)
-  await expect(gotIt).toHaveCount(0)
-})
-
 test("the chosen view survives the mobile address bar resizing the page", async ({
   page,
   isMobile,

@@ -2,10 +2,18 @@
 
 import { useMemo, useState } from "react"
 import type { PaperSummary } from "@/features/catalog/types"
+import type { OverlayHistory } from "./useOverlayHistory"
 
-export function usePaperSelection(visiblePapers: PaperSummary[]) {
+export function usePaperSelection(
+  visiblePapers: PaperSummary[],
+  { isOpen, openOverlay, closeOverlay }: OverlayHistory,
+) {
   const [selectedPapers, setSelectedPapers] = useState<Record<string, boolean>>({})
-  const [isSelectMode, setIsSelectMode] = useState(false)
+  const isSelectMode = isOpen("selection")
+
+  if (!isSelectMode && Object.keys(selectedPapers).length) {
+    setSelectedPapers({})
+  }
 
   const selectedCount = useMemo(
     () => Object.values(selectedPapers).filter(Boolean).length,
@@ -32,10 +40,7 @@ export function usePaperSelection(visiblePapers: PaperSummary[]) {
     }
   }
 
-  const toggleSelectMode = () => {
-    setIsSelectMode((prev) => !prev)
-    if (isSelectMode) setSelectedPapers({})
-  }
+  const toggleSelectMode = () => (isSelectMode ? closeOverlay : openOverlay)("selection")
 
   const togglePaper = (url: string) => {
     setSelectedPapers((prev) => ({ ...prev, [url]: !prev[url] }))
@@ -59,7 +64,7 @@ export function usePaperSelection(visiblePapers: PaperSummary[]) {
     const remaining = { ...selectedPapers }
     downloaded.forEach((paper) => delete remaining[paper.url])
     setSelectedPapers(remaining)
-    if (!Object.values(remaining).some(Boolean)) setIsSelectMode(false)
+    if (!Object.values(remaining).some(Boolean)) closeOverlay("selection")
   }
 
   return {

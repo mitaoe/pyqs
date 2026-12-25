@@ -7,10 +7,7 @@ import type { ViewMode } from "../hooks/useViewMode"
 import ActiveFilters from "./ActiveFilters"
 import BackToSubjectsButton from "./BackToSubjectsButton"
 import FilterControl from "./FilterControl"
-import SelectModeControl, {
-  DESKTOP_TUTORIAL_POSITION,
-  MOBILE_TUTORIAL_POSITION,
-} from "./SelectModeControl"
+import SelectModeControl from "./SelectModeControl"
 
 interface PapersToolbarProps {
   subject: string
@@ -21,8 +18,6 @@ interface PapersToolbarProps {
   viewMode: ViewMode
   onViewModeChange: (mode: ViewMode) => void
   onToggleViewMode: () => void
-  showTutorial: boolean
-  onDismissTutorial: () => void
 }
 
 export default function PapersToolbar({
@@ -34,8 +29,6 @@ export default function PapersToolbar({
   viewMode,
   onViewModeChange,
   onToggleViewMode,
-  showTutorial,
-  onDismissTutorial,
 }: PapersToolbarProps) {
   const { isSelectMode, selectedCount, allSelected, toggleSelectMode, toggleAll } = selection
 
@@ -59,9 +52,6 @@ export default function PapersToolbar({
             isSelectMode={isSelectMode}
             onToggle={toggleSelectMode}
             buttonClassName="p-2 sm:p-2.5"
-            showTutorial={showTutorial}
-            onDismissTutorial={onDismissTutorial}
-            tutorialPosition={DESKTOP_TUTORIAL_POSITION}
           />
           <FilterControl filtersState={filtersState} buttonClassName="p-2 sm:p-2.5" />
         </div>
@@ -99,9 +89,6 @@ export default function PapersToolbar({
             isSelectMode={isSelectMode}
             onToggle={toggleSelectMode}
             buttonClassName="p-2"
-            showTutorial={showTutorial}
-            onDismissTutorial={onDismissTutorial}
-            tutorialPosition={MOBILE_TUTORIAL_POSITION}
           />
           <FilterControl filtersState={filtersState} buttonClassName="p-2" />
 

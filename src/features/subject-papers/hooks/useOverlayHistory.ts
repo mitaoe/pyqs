@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react"
 import { wasOpenedFromList } from "@/lib/history-entry"
 
-export type Overlay = "filters" | "preview"
+export type Overlay = "filters" | "preview" | "selection"
 
 interface OverlayEntry {
   overlays: Overlay[]

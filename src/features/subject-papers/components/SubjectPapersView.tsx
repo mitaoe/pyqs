@@ -19,7 +19,6 @@ import { usePaperDownload } from "../hooks/usePaperDownload"
 import { usePaperFilters } from "../hooks/usePaperFilters"
 import { usePaperSelection } from "../hooks/usePaperSelection"
 import { usePublicSubjectUrl } from "../hooks/usePublicSubjectUrl"
-import { useSelectTutorial } from "../hooks/useSelectTutorial"
 import { useViewMode } from "../hooks/useViewMode"
 import BatchDownloadButton from "./BatchDownloadButton"
 import BatchDownloadDialog from "./BatchDownloadDialog"
@@ -47,7 +46,6 @@ export default function SubjectPapersView({
   const { isServerDown, recordFailure } = useServerStatus()
   const isEntering = useEntranceDelay(ENTRANCE_DELAY_MS)
   const { viewMode, setViewMode, toggleViewMode } = useViewMode()
-  const { showTutorial, dismissTutorial } = useSelectTutorial()
   usePublicSubjectUrl(subject)
   const overlayHistory = useOverlayHistory()
   const { previewUrl, openOverlay, closeOverlay, showPreview } = overlayHistory
@@ -55,7 +53,7 @@ export default function SubjectPapersView({
   const { filteredPapers, filters } = filtersState
   const labelsByUrl = useMemo(() => sameNameLabels(papers), [papers])
   const rowsByUrl = useMemo(() => paperRows(papers, labelsByUrl), [papers, labelsByUrl])
-  const selection = usePaperSelection(filteredPapers)
+  const selection = usePaperSelection(filteredPapers, overlayHistory)
   const { download, isDownloading } = usePaperDownload()
   const batch = useBatchDownload(selection.selectedList, filters, selection.deselectDownloaded)
   const closePreview = useCallback(() => closeOverlay("preview"), [closeOverlay])
@@ -124,8 +122,6 @@ export default function SubjectPapersView({
         viewMode={viewMode}
         onViewModeChange={setViewMode}
         onToggleViewMode={toggleViewMode}
-        showTutorial={showTutorial}
-        onDismissTutorial={dismissTutorial}
       />
 
       <FadeIn>
