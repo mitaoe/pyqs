@@ -8,6 +8,7 @@ export default function PaperList(props: PaperCollectionProps) {
   const {
     papers,
     labelsByUrl,
+    rowsByUrl,
     isSelectMode,
     isSelected,
     onToggleSelected,
@@ -65,7 +66,11 @@ export default function PaperList(props: PaperCollectionProps) {
                   <span className="px-2 py-0.5 bg-accent/20 rounded-md text-xs font-medium whitespace-nowrap">
                     {paper.year}
                   </span>
-                  <span className="px-2 py-0.5 bg-primary/60 rounded-md text-xs font-medium whitespace-nowrap">
+                  <span
+                    className={`px-2 py-0.5 bg-primary/60 rounded-md text-xs font-medium whitespace-nowrap ${
+                      paper.examType === "Unknown" ? "max-sm:hidden" : ""
+                    }`}
+                  >
                     {paper.examType}
                   </span>
                   {labelsByUrl.has(paper.url) && (
@@ -74,9 +79,15 @@ export default function PaperList(props: PaperCollectionProps) {
                     </span>
                   )}
                 </div>
-                <h3 className="text-sm sm:text-base font-medium text-content truncate">
-                  {paper.fileName}
+                <h3 className="text-sm sm:text-base font-medium text-content max-sm:wrap-anywhere sm:truncate">
+                  <span className="sm:hidden">{rowsByUrl.get(paper.url)?.summary}</span>
+                  <span className="max-sm:hidden">{paper.fileName}</span>
                 </h3>
+                {rowsByUrl.get(paper.url)?.fileName && (
+                  <p className="sm:hidden mt-0.5 text-xs text-content/70 wrap-anywhere">
+                    {rowsByUrl.get(paper.url)?.fileName}
+                  </p>
+                )}
               </div>
             </div>
             {!isSelectMode ? (

@@ -1,9 +1,11 @@
 import type { KeyboardEvent } from "react"
+import type { PaperRow } from "@/features/catalog/paper-details"
 import type { PaperSummary } from "@/features/catalog/types"
 
 export interface PaperCollectionProps {
   papers: PaperSummary[]
   labelsByUrl: Map<string, string>
+  rowsByUrl: Map<string, PaperRow>
   isSelectMode: boolean
   isSelected: (url: string) => boolean
   onToggleSelected: (url: string) => void

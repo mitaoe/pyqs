@@ -6,6 +6,7 @@ import { AnimatePresence } from "motion/react"
 import { toast } from "sonner"
 import FadeIn from "@/components/animations/FadeIn"
 import { scrollToTop } from "@/components/layout/scroll-container"
+import { paperRows } from "@/features/catalog/paper-details"
 import { sameNameLabels } from "@/features/catalog/same-name-labels"
 import type { PaperSummary } from "@/features/catalog/types"
 import PDFViewer from "@/features/pdf-viewer/PDFViewer"
@@ -48,6 +49,7 @@ export default function SubjectPapersView({
   const filtersState = usePaperFilters(papers)
   const { filteredPapers, filters } = filtersState
   const labelsByUrl = useMemo(() => sameNameLabels(papers), [papers])
+  const rowsByUrl = useMemo(() => paperRows(papers, labelsByUrl), [papers, labelsByUrl])
   const selection = usePaperSelection(filteredPapers)
   const { download, isDownloading } = usePaperDownload()
   const batch = useBatchDownload(selection.selectedList, filters, selection.deselectDownloaded)
@@ -95,6 +97,7 @@ export default function SubjectPapersView({
   const collectionProps = {
     papers: filteredPapers,
     labelsByUrl,
+    rowsByUrl,
     isSelectMode: selection.isSelectMode,
     isSelected: selection.isSelected,
     onToggleSelected: selection.togglePaper,
@@ -148,6 +151,7 @@ export default function SubjectPapersView({
             key="pdf-viewer"
             paper={previewPaper}
             label={labelsByUrl.get(previewPaper.url)}
+            row={rowsByUrl.get(previewPaper.url)}
             onClose={() => setPreviewPaper(null)}
             onFailure={recordFailure}
             onPrev={
