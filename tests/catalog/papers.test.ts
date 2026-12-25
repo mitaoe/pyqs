@@ -58,17 +58,28 @@ describe("filterPapers", () => {
     expect(result.map((p) => p.fileName)).toEqual(["c", "a", "d", "b"])
   })
 
-  it("drops duplicate file names, keeping the first position and the last copy", () => {
+  it("keeps papers that share a file name but have different URLs", () => {
     const result = filterPapers(
       [
-        paper("same.pdf", "2024", "ESE", { url: "first" }),
+        paper("same.pdf", "2016", "ESE", { url: "re-exam" }),
+        paper("same.pdf", "2016", "ESE", { url: "regular" }),
+      ],
+      EMPTY_FILTERS,
+    )
+    expect(result.map((p) => p.url)).toEqual(["re-exam", "regular"])
+  })
+
+  it("drops duplicate URLs, keeping the first position and the last copy", () => {
+    const result = filterPapers(
+      [
+        paper("first.pdf", "2024", "ESE", { url: "same" }),
         paper("other.pdf", "2023"),
-        paper("same.pdf", "2022", "MSE", { url: "last" }),
+        paper("last.pdf", "2022", "MSE", { url: "same" }),
       ],
       EMPTY_FILTERS,
     )
     expect(result.map((p) => [p.fileName, p.url])).toEqual([
-      ["same.pdf", "last"],
+      ["last.pdf", "same"],
       ["other.pdf", "https://pdf.example/other.pdf"],
     ])
   })

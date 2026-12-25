@@ -1,7 +1,7 @@
 import type { Paper } from "@/types/paper"
 
 type SubjectFields = Pick<Paper, "subject" | "standardSubject">
-type FilterFields = Pick<Paper, "fileName" | "year" | "examType">
+type FilterFields = Pick<Paper, "url" | "year" | "examType">
 
 export interface PaperFilters {
   years: string[]
@@ -44,7 +44,7 @@ export function filterPapers<T extends FilterFields>(papers: T[], filters: Paper
     return yearB - yearA
   })
 
-  return Array.from(new Map(sorted.map((paper) => [paper.fileName, paper])).values())
+  return Array.from(new Map(sorted.map((paper) => [paper.url, paper])).values())
 }
 
 export function yearOptions(papers: Pick<Paper, "year">[]): string[] {

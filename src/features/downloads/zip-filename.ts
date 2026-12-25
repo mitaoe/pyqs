@@ -28,3 +28,22 @@ export function formatZipFilename(
 export function zipEntryName(fileName: string): string {
   return fileName.toLowerCase().endsWith(".pdf") ? fileName : `${fileName}.pdf`
 }
+
+export function zipEntryNames(
+  papers: Pick<DownloadablePaper, "url" | "fileName">[],
+): Map<string, string> {
+  const namesByUrl = new Map<string, string>()
+  const usedNames = new Set<string>()
+
+  papers.forEach(({ url, fileName }) => {
+    const baseName = zipEntryName(fileName)
+    let entryName = baseName
+    for (let copy = 2; usedNames.has(entryName.toLowerCase()); copy++) {
+      entryName = baseName.replace(/\.pdf$/i, ` (${copy})$&`)
+    }
+    usedNames.add(entryName.toLowerCase())
+    namesByUrl.set(url, entryName)
+  })
+
+  return namesByUrl
+}

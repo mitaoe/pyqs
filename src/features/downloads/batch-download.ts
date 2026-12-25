@@ -4,7 +4,7 @@ import { fetchWithTimeout } from "@/lib/fetch-with-timeout"
 import { getCacheManager } from "./pdf-cache/manager"
 import { saveBlob } from "./save-blob"
 import type { BatchDownloadProgress, DownloadablePaper, ProgressCallback } from "./types"
-import { formatZipFilename, zipEntryName } from "./zip-filename"
+import { formatZipFilename, zipEntryNames } from "./zip-filename"
 
 export const MAX_BATCH_PAPERS = 50
 
@@ -55,6 +55,7 @@ export async function batchDownloadPapers(
 
     const JSZip = (await import("jszip")).default
     const zip = new JSZip()
+    const entryNames = zipEntryNames(uniquePapers)
     const cacheManager = getCacheManager()
 
     const progress: BatchDownloadProgress = {
@@ -117,7 +118,7 @@ export async function batchDownloadPapers(
     for (let i = 0; i < cachedPapers.length; i++) {
       const { paper, pdfData } = cachedPapers[i]
       try {
-        zip.file(zipEntryName(paper.fileName), pdfData)
+        zip.file(entryNames.get(paper.url)!, pdfData)
         successCount++
       } catch (error) {
         console.error(`Error processing cached ${paper.fileName}:`, error)
@@ -157,7 +158,7 @@ export async function batchDownloadPapers(
           console.warn("Failed to cache PDF:", cacheError)
         }
 
-        zip.file(zipEntryName(paper.fileName), pdfData)
+        zip.file(entryNames.get(paper.url)!, pdfData)
         successCount++
       } catch (error) {
         console.error(`Error processing ${paper.fileName}:`, error)
