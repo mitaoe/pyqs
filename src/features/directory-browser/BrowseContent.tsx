@@ -18,13 +18,20 @@ function getCurrentNode(structure: DirectoryNode, path: string): DirectoryNode |
   let currentNode = structure
 
   for (const part of parts) {
-    if (!currentNode.children[part] || currentNode.children[part].type !== "directory") {
+    const child = Object.values(currentNode.children).find(
+      (node) => node.type === "directory" && node.name === part,
+    )
+    if (!child) {
       return null
     }
-    currentNode = currentNode.children[part] as DirectoryNode
+    currentNode = child
   }
 
   return currentNode
+}
+
+function browseUrl(path: string): string {
+  return `/browse?path=${path.split("/").map(encodeURIComponent).join("/")}`
 }
 
 export default function BrowseContent() {
@@ -53,10 +60,10 @@ export default function BrowseContent() {
       const parentName = parts[parts.length - 2] || "root"
       parts.pop()
       const newPath = parts.join("/")
-      router.push(`/browse${newPath ? `?path=${newPath}` : ""}`)
+      router.push(newPath ? browseUrl(newPath) : "/browse")
       toast.info(`Navigated back to ${parentName}`)
     } else {
-      router.push(`/browse?path=${path}`)
+      router.push(browseUrl(path))
     }
   }
 
