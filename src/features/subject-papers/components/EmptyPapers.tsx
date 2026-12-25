@@ -17,7 +17,9 @@ export default function EmptyPapers({ subject, filtersState }: EmptyPapersProps)
         <div className="flex items-center justify-between mb-2 sm:mb-3">
           <div className="flex items-center gap-3 sm:gap-4 max-w-[80%] sm:max-w-[60%]">
             <BackToSubjectsButton />
-            <h2 className="text-lg sm:text-2xl font-bold text-content truncate">{subject}</h2>
+            <h2 className="text-lg sm:text-2xl font-bold text-content max-sm:wrap-anywhere sm:truncate">
+              {subject}
+            </h2>
           </div>
           <div className="hidden sm:flex items-center gap-2 sm:gap-3">
             <FilterControl filtersState={filtersState} buttonClassName="p-2 sm:p-2.5" />

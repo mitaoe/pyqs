@@ -41,7 +41,9 @@ export default function PapersToolbar({
       <div className="flex items-center justify-between mb-2 sm:mb-3">
         <div className="flex items-center gap-3 sm:gap-4 max-w-[80%] sm:max-w-[60%]">
           <BackToSubjectsButton />
-          <h2 className="text-lg sm:text-2xl font-bold text-content truncate">{subject}</h2>
+          <h2 className="text-lg sm:text-2xl font-bold text-content max-sm:wrap-anywhere sm:truncate">
+            {subject}
+          </h2>
 
           {isSelectMode && selectedCount > 0 && (
             <span className="ml-2 text-xs bg-brand text-white font-medium rounded-full px-2.5 py-1 shadow-xs">

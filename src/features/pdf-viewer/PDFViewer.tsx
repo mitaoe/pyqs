@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   ArrowRight,
 } from "@phosphor-icons/react"
+import type { PaperRow } from "@/features/catalog/paper-details"
 import type { PaperSummary } from "@/features/catalog/types"
 import { downloadFile } from "@/features/downloads/download-file"
 import { motion, useIsPresent } from "motion/react"
@@ -16,6 +17,7 @@ import { motion, useIsPresent } from "motion/react"
 interface PDFViewerProps {
   paper: PaperSummary
   label?: string
+  row?: PaperRow
   onClose: () => void
   onPrev?: () => void
   onNext?: () => void
@@ -30,6 +32,7 @@ const LOAD_TIMEOUT_MS = 20000
 export default function PDFViewer({
   paper,
   label,
+  row,
   onClose,
   onPrev,
   onNext,
@@ -44,6 +47,8 @@ export default function PDFViewer({
   const isPresent = useIsPresent()
 
   const title = label ? `${label}: ${paper.fileName}` : paper.fileName
+  const summary = row?.summary ?? paper.fileName
+  const shortTitle = label ? `${label}: ${summary}` : summary
   const viewerUrl = `https://mozilla.github.io/pdf.js/legacy/web/viewer.html?file=${encodeURIComponent(paper.url)}`
 
   const [lastViewerUrl, setLastViewerUrl] = useState(viewerUrl)
@@ -159,19 +164,31 @@ export default function PDFViewer({
         transition={{ duration: 0.25, ease: "easeOut" }}
         onClick={(e) => e.stopPropagation()}
       >
-        <header className="flex items-center justify-between px-3 sm:px-5 py-2 border-b border-accent/30 bg-primary/60 backdrop-blur-md shrink-0">
-          <div className="flex items-center gap-3 min-w-0 flex-1 mr-3">
+        <header className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-y-1.5 px-3 sm:px-5 py-2 border-b border-accent/30 bg-primary/60 backdrop-blur-md shrink-0">
+          <div className="contents sm:flex sm:items-center sm:gap-3 sm:min-w-0 sm:flex-1 sm:mr-3">
             <div className="flex items-center gap-2 shrink-0">
               <span className="px-2 py-0.5 bg-accent/20 rounded-md text-xs font-medium">
                 {paper.year}
               </span>
-              <span className="px-2 py-0.5 bg-primary/60 rounded-md text-xs font-medium">
+              <span
+                className={`px-2 py-0.5 bg-primary/60 rounded-md text-xs font-medium ${
+                  paper.examType === "Unknown" ? "max-sm:hidden" : ""
+                }`}
+              >
                 {paper.examType}
               </span>
             </div>
-            <h3 className="text-sm sm:text-base font-semibold text-content truncate">{title}</h3>
+            <h3 className="text-sm sm:text-base font-semibold text-content max-sm:order-last max-sm:w-full max-sm:wrap-anywhere sm:truncate">
+              <span className="sm:hidden">{shortTitle}</span>
+              {row?.fileName && (
+                <span className="sm:hidden block text-xs font-normal text-content/70">
+                  {row.fileName}
+                </span>
+              )}
+              <span className="max-sm:hidden">{title}</span>
+            </h3>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 shrink-0 max-sm:ml-auto">
             {onPrev && (
               <button
                 onClick={onPrev}
