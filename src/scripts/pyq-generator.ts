@@ -11,7 +11,11 @@ import {
     STANDARD_VALUES,
     firstYearPatterns,
 } from "../config/mappings";
-import PaperModel from "../models/Paper";
+import {
+    assertCompleteCrawl,
+    isDirectoryListing,
+    replaceCatalog,
+} from "./save-catalog";
 import { DirectoryNode, Paper } from "../types/paper";
 import { SubjectManager } from "../utils/SubjectManager";
 import { parseCatalogYear } from "./year";
@@ -71,6 +75,7 @@ function loadUnlistableKeys(): string[] {
 const unlistableKeys = loadUnlistableKeys();
 const foldersListedByServer = new Set<string>();
 const foldersRefusedWithoutKeys = new Set<string>();
+const missedPaths = new Set<string>();
 
 if (TEST_MODE) {
     fs.mkdirSync(LOG_DIR, { recursive: true });
@@ -151,6 +156,9 @@ async function fetchDirectory(urlStr: string): Promise<DirectoryItem[]> {
 
         if (response.ok) {
             const html = await response.text();
+            if (!isDirectoryListing(html)) {
+                throw new Error("The response is not a directory listing");
+            }
             const listedFolder = relativeFolder(fullUrl, BASE_URL);
             if (listedFolder !== null) {
                 foldersListedByServer.add(listedFolder);
@@ -174,10 +182,17 @@ async function fetchDirectory(urlStr: string): Promise<DirectoryItem[]> {
                 "ERROR",
                 `Failed to fetch URL (${response.status}): ${fullUrl}`
             );
+            missedPaths.add(urlStr);
             return [];
         }
     } catch (error) {
-        log("ERROR", `Exception fetching directory ${urlStr}:`, error);
+        log(
+            "ERROR",
+            `Exception fetching directory ${urlStr}: ${
+                error instanceof Error ? error.message : String(error)
+            }`
+        );
+        missedPaths.add(urlStr);
         return [];
     }
 }
@@ -1327,6 +1342,7 @@ async function crawlDirectory(
                     `Error processing directory: ${item.path}`,
                     dirError
                 );
+                missedPaths.add(item.path);
             }
         }
 
@@ -1372,6 +1388,7 @@ async function crawlDirectory(
                 }
             } catch (fileError) {
                 log("ERROR", `Error processing file: ${item.path}`, fileError);
+                missedPaths.add(item.path);
             }
         }
     } catch (error) {
@@ -1379,6 +1396,7 @@ async function crawlDirectory(
             url: baseUrl,
             error: error instanceof Error ? error.message : String(error),
         });
+        missedPaths.add(baseUrl);
     }
 }
 
@@ -1468,7 +1486,9 @@ async function runCrawler() {
     try {
         await subjectManager.initialize();
 
-        db = await connectToMongoDB();
+        if (!TEST_MODE) {
+            db = await connectToMongoDB();
+        }
 
         if (LIST_ONLY) {
             console.log(
@@ -1585,13 +1605,16 @@ async function runCrawler() {
 
         console.log(JSON.stringify(summary, null, 2));
         reportUnlistableFolders();
+        assertCompleteCrawl(paperCollection.papers.length, missedPaths);
+
+        if (TEST_MODE) {
+            console.log("Test mode: the catalog in MongoDB is not changed.");
+        }
 
         if (!LIST_ONLY && db) {
             console.log("Saving to MongoDB...");
 
             try {
-                await PaperModel.deleteMany({});
-
                 const processedPapers = paperCollection.papers.map((paper) => ({
                     ...paper,
                     year: paper.year || "Unknown",
@@ -1633,15 +1656,16 @@ async function runCrawler() {
                     },
                 };
 
-                const newPaperCollection = new PaperModel(paperDocument);
-                await newPaperCollection.save();
+                await replaceCatalog(paperDocument);
                 console.log("Paper collection saved to MongoDB.");
             } catch (error) {
                 console.error("Failed to save to MongoDB:", error);
+                process.exitCode = 1;
             }
         }
     } catch (error) {
         console.error("Failed to run crawler:", error);
+        process.exitCode = 1;
     } finally {
         if (db) {
             await mongoose.disconnect();
