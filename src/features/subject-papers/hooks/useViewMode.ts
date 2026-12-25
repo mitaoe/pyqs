@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react"
 
-export type ViewMode = "grid" | "list"
+export type ViewMode = "grid" | "list" | "auto"
 
 const MOBILE_BREAKPOINT_PX = 640
 
@@ -15,10 +15,14 @@ export function useViewMode() {
   const isPhone = useSyncExternalStore(
     subscribe,
     () => window.innerWidth < MOBILE_BREAKPOINT_PX,
-    () => false,
+    () => undefined,
   )
-  const [chosenViewMode, setViewMode] = useState<ViewMode | null>(null)
-  const viewMode: ViewMode = chosenViewMode ?? (isPhone ? "list" : "grid")
+  const [chosenViewMode, setChosenViewMode] = useState<ViewMode>()
+  const widthViewMode: ViewMode = isPhone === undefined ? "auto" : isPhone ? "list" : "grid"
+  const viewMode = chosenViewMode ?? widthViewMode
+  const setViewMode = (mode: ViewMode) => {
+    if (mode !== viewMode) setChosenViewMode(mode)
+  }
 
-  return { viewMode, setViewMode }
+  return { viewMode, chosenViewMode, setViewMode }
 }

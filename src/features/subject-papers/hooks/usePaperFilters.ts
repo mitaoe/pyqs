@@ -11,6 +11,7 @@ import {
   type PaperFilters,
 } from "@/features/catalog/papers"
 import type { PaperSummary } from "@/features/catalog/types"
+import { useIsHydrated } from "@/hooks/useIsHydrated"
 import { ensureEntryId, readEntryValue, writeEntryValue } from "@/lib/history-entry"
 import type { OverlayHistory } from "./useOverlayHistory"
 
@@ -25,7 +26,13 @@ export function usePaperFilters<T extends PaperSummary>(
   papers: T[],
   { isOpen, openOverlay, closeOverlay }: OverlayHistory,
 ) {
-  const [filters, setFilters] = useState(() => readEntryValue<PaperFilters>(VISIT) ?? EMPTY_FILTERS)
+  const isHydrated = useIsHydrated()
+  const savedFilters = useMemo(
+    () => (isHydrated ? readEntryValue<PaperFilters>(VISIT) : undefined),
+    [isHydrated],
+  )
+  const [changedFilters, setFilters] = useState<PaperFilters>()
+  const filters = changedFilters ?? savedFilters ?? EMPTY_FILTERS
   const showFilters = isOpen("filters")
 
   const filteredPapers = useMemo(() => filterPapers(papers, filters), [papers, filters])

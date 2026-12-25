@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect } from "react"
+import { useCallback, useEffect, useLayoutEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { AnimatePresence } from "motion/react"
 import { toast } from "sonner"
@@ -10,8 +10,9 @@ import { recordOpenedFromList } from "@/features/catalog/opened-from-list"
 import type { DescribedPaper } from "@/features/catalog/types"
 import PDFViewer from "@/features/pdf-viewer/PDFViewer"
 import { useServerStatus } from "@/features/server-status/ServerStatusProvider"
+import { useIsHydrated } from "@/hooks/useIsHydrated"
+import { showRestored } from "@/lib/history-entry"
 import { useBatchDownload } from "../hooks/useBatchDownload"
-import { useEntranceDelay } from "../hooks/useEntranceDelay"
 import { useOverlayHistory } from "../hooks/useOverlayHistory"
 import { usePaperDownload } from "../hooks/usePaperDownload"
 import { usePaperFilters } from "../hooks/usePaperFilters"
@@ -21,12 +22,9 @@ import { useViewMode } from "../hooks/useViewMode"
 import BatchDownloadButton from "./BatchDownloadButton"
 import BatchDownloadDialog from "./BatchDownloadDialog"
 import EmptyPapers from "./EmptyPapers"
-import PaperGrid from "./PaperGrid"
-import PaperList from "./PaperList"
-import PapersLoading from "./PapersLoading"
+import PaperCards from "./PaperCards"
 import PapersToolbar from "./PapersToolbar"
 
-const ENTRANCE_DELAY_MS = 300
 const UNKNOWN_SUBJECT_REDIRECT_MS = 1500
 
 interface SubjectPapersViewProps {
@@ -42,8 +40,9 @@ export default function SubjectPapersView({
 }: SubjectPapersViewProps) {
   const router = useRouter()
   const { isServerDown } = useServerStatus()
-  const isEntering = useEntranceDelay(ENTRANCE_DELAY_MS)
-  const { viewMode, setViewMode } = useViewMode()
+  const isHydrated = useIsHydrated()
+  const [arrivedByNavigation] = useState(isHydrated)
+  const { viewMode, chosenViewMode, setViewMode } = useViewMode()
   usePublicSubjectUrl(subject)
   const overlayHistory = useOverlayHistory()
   const { previewUrl, openOverlay, closeOverlay, showPreview } = overlayHistory
@@ -65,8 +64,12 @@ export default function SubjectPapersView({
   }, [subject])
 
   useEffect(() => {
-    scrollToTop()
-  }, [])
+    if (arrivedByNavigation) scrollToTop()
+  }, [arrivedByNavigation])
+
+  useLayoutEffect(() => {
+    if (isHydrated) showRestored()
+  }, [isHydrated])
 
   useEffect(() => {
     if (isKnownSubject) return
@@ -78,10 +81,6 @@ export default function SubjectPapersView({
     const timer = setTimeout(() => router.replace("/papers"), UNKNOWN_SUBJECT_REDIRECT_MS)
     return () => clearTimeout(timer)
   }, [isKnownSubject, subject, router])
-
-  if (isEntering) {
-    return <PapersLoading />
-  }
 
   if (!filteredPapers.length) {
     return <EmptyPapers subject={subject} totalCount={papers.length} filtersState={filtersState} />
@@ -120,11 +119,7 @@ export default function SubjectPapersView({
       />
 
       <FadeIn>
-        {viewMode === "grid" ? (
-          <PaperGrid {...collectionProps} />
-        ) : (
-          <PaperList {...collectionProps} />
-        )}
+        <PaperCards key={chosenViewMode} view={viewMode} {...collectionProps} />
       </FadeIn>
 
       {selection.isSelectMode && selection.selectedCount > 0 && (

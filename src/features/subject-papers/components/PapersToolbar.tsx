@@ -98,11 +98,11 @@ export default function PapersToolbar({
             <button
               onClick={() => onViewModeChange?.("grid")}
               className={`p-1.5 rounded-md transition-colors ${
-                viewMode === "grid" ? "bg-fill text-white" : "text-content/80 hover:text-brand"
+                viewMode !== "list" ? "bg-fill text-white" : "text-content/80 hover:text-brand"
               }`}
               aria-label="Grid view"
             >
-              <GridFour size={18} weight={viewMode === "grid" ? "fill" : "regular"} />
+              <GridFour size={18} weight={viewMode !== "list" ? "fill" : "regular"} />
             </button>
             <button
               onClick={() => onViewModeChange?.("list")}

@@ -46,7 +46,7 @@ test("an impossible filter combination shows the empty state", async ({ page }) 
 test("view mode switches between grid and list", async ({ page, isMobile }) => {
   test.skip(isMobile, "the desktop toggle is hidden on phones")
 
-  const grid = page.locator("[data-papers-list].grid")
+  const grid = page.locator('[data-papers-list][data-view="grid"]')
   await expect(grid).toBeVisible()
   await page.getByRole("button", { name: "List view" }).click()
   await expect(grid).toHaveCount(0)
@@ -57,7 +57,7 @@ test("view mode switches between grid and list", async ({ page, isMobile }) => {
 
 test("small tablets can switch views and keep the choice", async ({ page, isMobile }) => {
   test.skip(isMobile, "the test sets its own widths")
-  const grid = page.locator("[data-papers-list].grid")
+  const grid = page.locator('[data-papers-list][data-view="grid"]')
 
   await page.setViewportSize({ width: 700, height: 800 })
   await expect(grid).toBeVisible()
@@ -90,7 +90,7 @@ test("small tablets can switch views and keep the choice", async ({ page, isMobi
 
 test("phones get the list view", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phone layout only")
-  await expect(page.locator("[data-papers-list].grid")).toHaveCount(0)
+  await expect(page.locator('[data-papers-list][data-view="grid"]')).toHaveCount(0)
 
   const card = paperCards(page).first()
   await expect(card.getByRole("button", { name: "Preview" })).toBeVisible()
@@ -103,12 +103,12 @@ test("the chosen view survives the mobile address bar resizing the page", async 
 }) => {
   test.skip(!isMobile, "phone layout only")
   await page.getByRole("button", { name: "Toggle view mode" }).click()
-  await expect(page.locator("[data-papers-list].grid")).toBeVisible()
+  await expect(page.locator('[data-papers-list][data-view="grid"]')).toBeVisible()
 
   const { width, height } = page.viewportSize()!
   await page.setViewportSize({ width, height: height - 60 })
   await page.setViewportSize({ width, height })
-  await expect(page.locator("[data-papers-list].grid")).toBeVisible()
+  await expect(page.locator('[data-papers-list][data-view="grid"]')).toBeVisible()
 })
 
 test("papers can be selected with the keyboard", async ({ page }) => {

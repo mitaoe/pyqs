@@ -2,6 +2,7 @@
 
 import { ReactNode, useMemo } from "react"
 import { motion } from "motion/react"
+import { useIsHydrated } from "@/hooks/useIsHydrated"
 
 interface FadeInProps {
   children: ReactNode
@@ -20,6 +21,7 @@ export default function FadeIn({
   distance = 20,
   className = "",
 }: FadeInProps) {
+  const isHydrated = useIsHydrated()
   const variants = useMemo(() => {
     switch (from) {
       case "bottom":
@@ -43,7 +45,7 @@ export default function FadeIn({
 
   return (
     <motion.div
-      initial="hidden"
+      initial={isHydrated ? "hidden" : false}
       animate="visible"
       variants={variants}
       transition={{

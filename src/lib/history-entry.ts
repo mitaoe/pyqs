@@ -44,3 +44,19 @@ export function writeEntryValue(name: string, id: string, value: unknown): void 
     console.warn(`Failed to save "${name}" to sessionStorage:`, error)
   }
 }
+
+function markRestoring(): void {
+  const saved = (name: string) =>
+    JSON.parse(sessionStorage.getItem(`${name}:${window.history.state?.[name]}`) ?? "null")
+  const filters = saved("paperVisit")
+  const isRestoring =
+    saved("listVisit") > 0 ||
+    filters?.years.length > 0 ||
+    filters?.examTypes.length > 0 ||
+    window.history.state?.overlayEntry?.overlays.includes("selection")
+  if (isRestoring) document.documentElement.setAttribute("data-restoring", "")
+}
+
+export const MARK_RESTORING_SCRIPT = `try{(${markRestoring})()}catch{}`
+
+export const showRestored = (): void => document.documentElement.removeAttribute("data-restoring")

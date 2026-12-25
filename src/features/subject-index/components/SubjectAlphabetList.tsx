@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react"
 import { motion } from "motion/react"
 import { ALPHABET, groupSubjectsByLetter, getAvailableLetters } from "@/features/catalog/subjects"
+import { useIsHydrated } from "@/hooks/useIsHydrated"
 import { useSubjectNavigation } from "../useSubjectNavigation"
 
 const sectionId = (letter: string) => `subjects-${letter}`
@@ -63,6 +64,7 @@ export function AlphabetBar({ subjects }: SubjectsProps) {
 
 export default function SubjectAlphabetList({ subjects }: SubjectsProps) {
   const { openSubject, prefetchHandlers } = useSubjectNavigation()
+  const isHydrated = useIsHydrated()
 
   const subjectsByLetter = useMemo(() => groupSubjectsByLetter(subjects), [subjects])
 
@@ -77,7 +79,7 @@ export default function SubjectAlphabetList({ subjects }: SubjectsProps) {
               key={letter}
               id={sectionId(letter)}
               className="scroll-mt-32"
-              initial={{ opacity: 0 }}
+              initial={isHydrated ? { opacity: 0 } : false}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.3 }}
             >
@@ -92,7 +94,7 @@ export default function SubjectAlphabetList({ subjects }: SubjectsProps) {
                 {subjectsByLetter[letter].map((subject, index) => (
                   <motion.div
                     key={subject}
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={isHydrated ? { opacity: 0, y: 10 } : false}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{
                       duration: 0.3,

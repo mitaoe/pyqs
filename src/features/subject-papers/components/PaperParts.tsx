@@ -42,22 +42,17 @@ export function SelectionBox({ selected, className }: { selected: boolean; class
 interface PaperActionsProps {
   paper: DescribedPaper
   collection: PaperCollectionProps
-  layout: "card" | "row"
 }
 
-export function PaperActions({ paper, collection, layout }: PaperActionsProps) {
+export function PaperActions({ paper, collection }: PaperActionsProps) {
   const { onPreview, onDownload, isDownloading } = collection
-  const isCard = layout === "card"
-  const size = isCard ? "flex-1 justify-center" : ""
-  const labelClassName = isCard ? undefined : "hidden sm:inline"
+  const size = "card:flex-1 card:justify-center"
+  const labelClassName = "row:hidden row:sm:inline"
   const shape =
     "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200"
 
   return (
-    <div
-      data-paper-actions=""
-      className={`cursor-default ${isCard ? "mt-auto flex gap-2" : "flex gap-2 shrink-0"}`}
-    >
+    <div data-paper-actions="" className="flex cursor-default gap-2 card:mt-auto row:shrink-0">
       <button
         onClick={(e) => {
           e.stopPropagation()

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next"
 import { Inter } from "next/font/google"
 import { SITE_NAME, SITE_URL, OG_IMAGE, PAPERS_OG_IMAGE } from "@/config/site"
+import { MARK_RESTORING_SCRIPT } from "@/lib/history-entry"
 import Providers from "./providers"
 import "./globals.css"
 
@@ -87,6 +88,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={inter.className} suppressHydrationWarning={true}>
+        <script dangerouslySetInnerHTML={{ __html: MARK_RESTORING_SCRIPT }} />
         <Providers>{children}</Providers>
       </body>
     </html>

@@ -36,6 +36,32 @@
   --shadow-glow: 0 10px 15px -3px rgb(255 255 255 / 0.05), 0 4px 6px -4px rgb(255 255 255 / 0.05);
 }
 
+@custom-variant row {
+  &:where([data-view="list"], [data-view="list"] *) {
+    @slot;
+  }
+  @media (width < 40rem) {
+    &:where([data-view="auto"], [data-view="auto"] *) {
+      @slot;
+    }
+  }
+}
+
+@custom-variant card {
+  &:where([data-view="grid"], [data-view="grid"] *) {
+    @slot;
+  }
+  @media (width >= 40rem) {
+    &:where([data-view="auto"], [data-view="auto"] *) {
+      @slot;
+    }
+  }
+}
+
+html[data-restoring] #scrollable-content {
+  visibility: hidden;
+}
+
 @layer base {
   *,
   ::after,
