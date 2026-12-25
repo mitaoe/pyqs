@@ -5,11 +5,17 @@ vi.mock("@/lib/mongodb", () => ({
   connectToMongo: () => Promise.reject(new Error("secret internal detail")),
 }))
 
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  connection: vi.fn(),
+}))
+
 vi.stubEnv("NEXT_PUBLIC_PDF_BASE_URL", "https://pdfs.example")
 vi.stubEnv("MONGODB_URI", "mongodb://unused")
 
 const { rewriteDirectoryUrls } = await import("@/features/catalog/pdf-url")
 const { GET } = await import("@/app/api/directory/route")
+const { connection } = await import("next/server")
 
 afterAll(() => vi.unstubAllEnvs())
 
@@ -37,12 +43,13 @@ describe("directory structure", () => {
     expect(tree.children.Empty.children).toEqual({})
   })
 
-  it("does not send internal error text to the client", async () => {
+  it("keeps an error out of the cache and its internal text from the client", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {})
 
     const response = await GET()
 
     expect(response.status).toBe(500)
     expect(await response.json()).toEqual({ error: "Failed to fetch directory structure" })
+    expect(connection).toHaveBeenCalled()
   })
 })

@@ -70,3 +70,12 @@ test("an unknown subject is a cached 404 that is not indexed", async ({ request 
     expect(await response.text()).toContain('name="robots" content="noindex"')
   }
 })
+
+test("/api/directory is prerendered and cached for a day", async ({ request }) => {
+  const response = await request.get("/api/directory")
+  const headers = response.headers()
+  expect(response.status()).toBe(200)
+  expect(headers["x-nextjs-cache"]).toBe("HIT")
+  expect(headers["cache-control"]).toContain("s-maxage=86400")
+  expect(Object.keys(await response.json())).toEqual(["structure", "meta", "stats", "lastUpdated"])
+})
