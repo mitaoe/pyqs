@@ -7,6 +7,7 @@ const SHORT_FORMS: [shortForms: string[], subjects: string[]][] = [
     ["m2", "math 2", "maths 2", "mathematics 2", "mathematics ii"],
     ["Statistics and Integral Calculus"],
   ],
+  [["m3", "math 3", "maths 3", "mathematics 3", "mathematics iii"], ["Applied Mathematics"]],
   [
     ["math", "maths", "mathematics"],
     [
@@ -18,6 +19,7 @@ const SHORT_FORMS: [shortForms: string[], subjects: string[]][] = [
   ],
   [["dbms"], ["Database Management System"]],
   [["dsa"], ["Data Structures", "Advanced Data Structures"]],
+  [["oop"], ["Object Oriented Technology"]],
   [["thermo"], ["Chemical Engineering Thermodynamics"]],
   [["lpsoc", "lopoc"], ["Low Power SOC Architecture and Applications"]],
 ]

@@ -72,6 +72,11 @@ test("Enter opens the first suggestion", async ({ page }) => {
   await expect(page).toHaveURL(SUBJECT_URL)
 })
 
+test("search knows M3 as Applied Mathematics", async ({ page }) => {
+  await page.getByRole("textbox", { name: "Search for subjects" }).fill("m3")
+  await expect(page.getByRole("listitem")).toHaveText(["Applied Mathematics"])
+})
+
 test("search says when no subject matches", async ({ page }) => {
   const search = page.getByRole("textbox", { name: "Search for subjects" })
   const status = page.getByRole("status")
