@@ -72,15 +72,10 @@ export function useBatchDownload(
 
     if (selectedPapers.length === 1) {
       const paper = selectedPapers[0]
-      try {
-        const toastId = toast.loading(`Downloading ${paper.fileName}...`)
-        const success = await downloadFile(paper.url, paper.fileName)
-        toast.dismiss(toastId)
-        if (success) onDownloaded(selectedPapers)
-      } catch (error) {
-        console.error("Download failed:", error)
-        toast.error("Failed to download paper. Please try again.")
-      }
+      const toastId = toast.loading(`Downloading ${paper.fileName}...`)
+      const success = await downloadFile(paper.url, paper.fileName)
+      toast.dismiss(toastId)
+      if (success) onDownloaded(selectedPapers)
       return
     }
 

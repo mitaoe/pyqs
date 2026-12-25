@@ -10,10 +10,6 @@ export interface Paper {
   isDirectory?: boolean
 }
 
-export interface DBPaper extends Paper {
-  _id: string
-}
-
 export interface Stats {
   totalFiles: number
   totalDirectories: number
@@ -56,10 +52,6 @@ export interface DirectoryNode {
   meta: DirectoryMeta
 }
 
-export type CleanNode = Omit<DirectoryNode, "parent"> & {
-  children: Record<string, CleanNode>
-}
-
 export type DirectoryStructure = DirectoryNode
 
 export interface DirectoryDocument {
@@ -68,41 +60,4 @@ export interface DirectoryDocument {
   stats: DirectoryStats
   meta: DirectoryMeta
   lastUpdated: Date
-}
-
-// Flat document structure
-export interface SavedDocument {
-  _id: string
-  papers: Paper[]
-  meta: Meta
-  stats: Stats
-}
-
-export interface FilterOption {
-  label: string
-  value: string
-}
-
-export interface SearchResult {
-  papers: Paper[]
-  total: number
-  page: number
-  perPage: number
-}
-
-export interface PaperResponse {
-  name: string
-  downloadUrl: string
-  year: string
-  branch: string
-  semester: string
-  examType: string
-  subject: string
-  standardSubject: string
-}
-
-export interface BrowseResponse {
-  currentPath: string
-  directories: string[]
-  papers: PaperResponse[]
 }

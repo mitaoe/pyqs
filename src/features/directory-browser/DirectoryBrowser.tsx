@@ -78,8 +78,6 @@ export default function DirectoryBrowser({
 
     try {
       await downloadFile(url, fileName)
-    } catch (error) {
-      console.error("Download failed:", error)
     } finally {
       ongoingDownloadsRef.current.delete(url)
 

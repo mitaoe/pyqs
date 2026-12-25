@@ -25,9 +25,6 @@ export function usePaperDownload() {
     try {
       const success = await downloadFile(paper.url, paper.fileName, paper)
       if (!success) recordFailure()
-    } catch (error) {
-      console.error("Download failed:", error)
-      recordFailure()
     } finally {
       activeDownloadsRef.current.delete(paper.url)
       setActiveDownloads(new Set(activeDownloadsRef.current))

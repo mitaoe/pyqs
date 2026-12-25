@@ -6,10 +6,6 @@ import { useTheme } from "next-themes"
 import { useIsHydrated } from "@/hooks/useIsHydrated"
 import LottieAnimation from "./LottieAnimation"
 
-interface GhostCursorProps {
-  enabled?: boolean
-}
-
 interface LottieColorProperty {
   a: number
   k: number[]
@@ -30,7 +26,7 @@ interface LottieJSON {
   [key: string]: unknown
 }
 
-export default function GhostCursor({ enabled = true }: GhostCursorProps) {
+export default function GhostCursor() {
   const isHydrated = useIsHydrated()
   const [animationData, setAnimationData] = useState<LottieJSON | null>(null)
   const cursorRef = useRef<HTMLDivElement>(null)
@@ -113,8 +109,6 @@ export default function GhostCursor({ enabled = true }: GhostCursorProps) {
   }
 
   useEffect(() => {
-    if (!enabled) return
-
     const updateMousePosition = (e: PointerEvent) => {
       if (e.pointerType === "touch") return
       mouseX.set(e.clientX)
@@ -126,7 +120,7 @@ export default function GhostCursor({ enabled = true }: GhostCursorProps) {
     return () => {
       window.removeEventListener("pointermove", updateMousePosition)
     }
-  }, [enabled, mouseX, mouseY])
+  }, [mouseX, mouseY])
 
   useEffect(() => {
     const loadAndModifyAnimation = async () => {
@@ -148,7 +142,7 @@ export default function GhostCursor({ enabled = true }: GhostCursorProps) {
     loadAndModifyAnimation()
   }, [isHydrated, theme, resolvedTheme])
 
-  if (!isHydrated || !enabled || !animationData) return null
+  if (!isHydrated || !animationData) return null
 
   return (
     <motion.div
