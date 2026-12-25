@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef } from "react"
 import type { FocusEvent, PointerEvent } from "react"
 import { useRouter } from "next/navigation"
+import { markOpenedFromList } from "@/features/catalog/opened-from-list"
 import { subjectPath } from "@/features/catalog/subjects"
-import { markOpenedFromList } from "@/lib/history-entry"
 
 const HOVER_INTENT_MS = 80
 

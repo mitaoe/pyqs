@@ -1,7 +1,8 @@
 "use client"
 
 import { useSyncExternalStore } from "react"
-import { wasOpenedFromList } from "@/lib/history-entry"
+import { wasOpenedFromList } from "@/features/catalog/opened-from-list"
+import { readEntry, travel, writeEntry } from "@/lib/history-entry"
 
 export type Overlay = "filters" | "preview" | "selection"
 
@@ -14,7 +15,7 @@ const NO_OVERLAYS: OverlayEntry = { overlays: [] }
 const listeners = new Set<() => void>()
 let isGoingBack = false
 
-const currentEntry = (): OverlayEntry => window.history.state?.overlayEntry ?? NO_OVERLAYS
+const currentEntry = (): OverlayEntry => readEntry<OverlayEntry>("overlayEntry") ?? NO_OVERLAYS
 
 function subscribe(listener: () => void) {
   const sync = () => {
@@ -32,15 +33,15 @@ function subscribe(listener: () => void) {
   }
 }
 
-function writeEntry(method: "pushState" | "replaceState", overlayEntry: OverlayEntry) {
-  window.history[method]({ ...window.history.state, overlayEntry }, "")
+function writeOverlays(overlayEntry: OverlayEntry, method: "pushState" | "replaceState") {
+  writeEntry({ overlayEntry }, method)
   listeners.forEach((listener) => listener())
 }
 
 function openOverlay(overlay: Overlay, previewUrl?: string) {
   const { overlays } = currentEntry()
   if (isGoingBack || overlays.includes(overlay)) return
-  writeEntry("pushState", { overlays: [...overlays, overlay], previewUrl })
+  writeOverlays({ overlays: [...overlays, overlay], previewUrl }, "pushState")
 }
 
 function closeOverlay(overlay: Overlay) {
@@ -48,11 +49,11 @@ function closeOverlay(overlay: Overlay) {
   const depth = overlays.indexOf(overlay)
   if (isGoingBack || depth < 0) return
   isGoingBack = true
-  window.history.go(depth - overlays.length)
+  travel(depth - overlays.length)
 }
 
 function showPreview(previewUrl: string) {
-  writeEntry("replaceState", { ...currentEntry(), previewUrl })
+  writeOverlays({ ...currentEntry(), previewUrl }, "replaceState")
 }
 
 export function goBackToList(): boolean {
@@ -61,7 +62,7 @@ export function goBackToList(): boolean {
   if (!wasOpenedFromList()) return false
   if (!isGoingBack) {
     isGoingBack = true
-    window.history.go(-(currentEntry().overlays.length + 1))
+    travel(-(currentEntry().overlays.length + 1))
   }
   return true
 }
