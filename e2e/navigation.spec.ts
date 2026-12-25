@@ -137,6 +137,9 @@ test("the not-found toast survives the redirect to the subject list", async ({ p
 })
 
 test("/browse asks for the directory once even when it fails", async ({ page, appRequests }) => {
+  await page.route("**/api/directory", (route) =>
+    route.fulfill({ status: 503, json: { error: "Database connection error" } }),
+  )
   await page.goto("/browse")
   await page.waitForTimeout(3000)
   expect(appRequests.filter((url) => url.startsWith("/api/directory"))).toHaveLength(1)

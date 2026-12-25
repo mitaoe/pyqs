@@ -1,0 +1,36 @@
+{
+  "structure": {
+    "name": "root",
+    "path": "",
+    "type": "directory",
+    "meta": {
+      "years": [],
+      "branches": [],
+      "examTypes": [],
+      "semesters": []
+    },
+    "children": {
+      "Computer Networks_pdf": {
+        "name": "Computer Networks.pdf",
+        "path": "http://43.227.20.36:82/papers/Computer%20Networks.pdf",
+        "type": "file",
+        "children": {},
+        "meta": {
+          "years": [],
+          "branches": [],
+          "examTypes": [],
+          "semesters": []
+        },
+        "metadata": {
+          "fileName": "Computer Networks.pdf",
+          "url": "http://43.227.20.36:82/papers/Computer%20Networks.pdf"
+        }
+      }
+    }
+  },
+  "stats": {
+    "totalFiles": 1,
+    "totalDirectories": 0
+  },
+  "lastUpdated": "2026-12-25T00:00:00.000Z"
+}

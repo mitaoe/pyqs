@@ -28,6 +28,7 @@ export default defineConfig({
     timeout: 300_000,
     env: {
       CATALOG_FILE: "tests/fixtures/catalog.json",
+      DIRECTORY_FILE: "tests/fixtures/directory.json",
       NEXT_PUBLIC_PDF_BASE_URL: "https://mitaoe-pyqs.c122.workers.dev",
     },
   },
