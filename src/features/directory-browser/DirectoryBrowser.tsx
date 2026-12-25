@@ -43,7 +43,7 @@ function Breadcrumb({ path, onNavigate }: { path: string; onNavigate: (path: str
       </button>
       {parts.map((part, index) => (
         <div key={index} className="flex items-center gap-2">
-          <span className="text-content/40">/</span>
+          <span className="text-content/70">/</span>
           <button
             onClick={() => onNavigate(parts.slice(0, index + 1).join("/"))}
             className="text-content/60 hover:text-content"
@@ -118,7 +118,7 @@ export default function DirectoryBrowser({
                 <div className="flex items-center gap-1">
                   <Calendar size={16} weight="duotone" className="text-content/60" />
                   <div>
-                    <span className="text-content/60">Years:</span>
+                    <span className="text-content/70">Years:</span>
                     <div className="mt-1 text-content">{meta.years.join(", ")}</div>
                   </div>
                 </div>
@@ -127,7 +127,7 @@ export default function DirectoryBrowser({
                 <div className="flex items-center gap-1">
                   <GitBranch size={16} weight="duotone" className="text-content/60" />
                   <div>
-                    <span className="text-content/60">Branches:</span>
+                    <span className="text-content/70">Branches:</span>
                     <div className="mt-1 text-content">{meta.branches.join(", ")}</div>
                   </div>
                 </div>
@@ -136,7 +136,7 @@ export default function DirectoryBrowser({
                 <div className="flex items-center gap-1">
                   <FileText size={16} weight="duotone" className="text-content/60" />
                   <div>
-                    <span className="text-content/60">Exam Types:</span>
+                    <span className="text-content/70">Exam Types:</span>
                     <div className="mt-1 text-content">{meta.examTypes.join(", ")}</div>
                   </div>
                 </div>
@@ -145,7 +145,7 @@ export default function DirectoryBrowser({
                 <div className="flex items-center gap-1">
                   <GraduationCap size={16} weight="duotone" className="text-content/60" />
                   <div>
-                    <span className="text-content/60">Semesters:</span>
+                    <span className="text-content/70">Semesters:</span>
                     <div className="mt-1 text-content">{meta.semesters.join(", ")}</div>
                   </div>
                 </div>

@@ -75,7 +75,7 @@ export default function SettingsPopup() {
               <span>{isClearing ? "Clearing..." : "Clear Cache"}</span>
               <Trash size={16} />
             </div>
-            <div className="text-xs text-content/60 mt-1">
+            <div className="text-xs text-content/70 mt-1">
               {cacheCount > 0 ? `${cacheCount} papers • ${cacheSize}` : "No cached papers"}
             </div>
           </button>

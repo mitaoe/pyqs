@@ -9,7 +9,7 @@ export default function PapersLoading() {
         <div className="animate-pulse w-16 h-16 sm:w-20 sm:h-20 bg-accent/20 rounded-full flex items-center justify-center mb-4">
           <FileText size={28} weight="duotone" className="text-accent/40" />
         </div>
-        <p className="text-content/60 text-base sm:text-lg">Loading papers...</p>
+        <p className="text-content/70 text-base sm:text-lg">Loading papers...</p>
       </div>
     </div>
   )

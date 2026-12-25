@@ -112,7 +112,7 @@ export default function SubjectSearchBox({ subjects }: SubjectSearchBoxProps) {
           onFocus={() => setShowSuggestions(true)}
           onKeyDown={handleKeyDown}
           placeholder="Search for subjects..."
-          className="w-full rounded-full border border-accent bg-secondary py-3 pl-12 pr-11 text-content placeholder:text-content/60 focus:border-content/40 focus:ring-1 focus:ring-content/40 focus:outline-hidden transition-all shadow-xs text-lg"
+          className="w-full rounded-full border border-accent bg-secondary py-3 pl-12 pr-11 text-content placeholder:text-content/70 focus:border-content/40 focus:ring-1 focus:ring-content/40 focus:outline-hidden transition-all shadow-xs text-lg"
           aria-label="Search for subjects"
         />
         <MagnifyingGlass

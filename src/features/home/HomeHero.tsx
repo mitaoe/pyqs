@@ -14,7 +14,7 @@ export default function HomeHero() {
           <p className="mt-2 text-lg text-content/80">MITAoE Question Papers</p>
         </div>
 
-        <p className="mb-12 max-w-md text-center text-sm text-content/60">
+        <p className="mb-12 max-w-md text-center text-sm text-content/70">
           Access previous year question papers to prepare for your exams
         </p>
       </FadeIn>
