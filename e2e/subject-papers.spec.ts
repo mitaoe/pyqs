@@ -95,3 +95,29 @@ test("the chosen view survives the mobile address bar resizing the page", async 
   await page.setViewportSize({ width, height })
   await expect(page.locator("[data-papers-list].grid")).toBeVisible()
 })
+
+test("papers can be selected with the keyboard", async ({ page }) => {
+  await expect(page.getByRole("checkbox")).toHaveCount(0)
+  await page.getByRole("button", { name: "Enter selection mode" }).locator("visible=true").click()
+
+  const card = paperCards(page).first()
+  const fileName = (await card.getAttribute("data-paper-file"))!
+  await expect(page.getByRole("checkbox")).toHaveCount(SUBJECT_PAPER_COUNT)
+  await expect(card).toHaveRole("checkbox")
+  await expect(card).toHaveAccessibleName(fileName)
+  await expect(card).not.toBeChecked()
+
+  await page.getByRole("button", { name: "Select All" }).focus()
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press("Tab")
+    if (await card.evaluate((element) => element === document.activeElement)) break
+  }
+  await expect(card).toBeFocused()
+  await expect(card).not.toHaveCSS("box-shadow", "none")
+
+  await page.keyboard.press("Space")
+  await expect(card).toBeChecked()
+  await expect(page.getByRole("button", { name: "Download 1 Paper" })).toBeVisible()
+  await page.keyboard.press("Space")
+  await expect(card).not.toBeChecked()
+})
