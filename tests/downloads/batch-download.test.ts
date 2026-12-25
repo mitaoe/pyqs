@@ -19,6 +19,7 @@ vi.mock("sonner", () => ({ toast: { error: vi.fn() } }))
 const { batchDownloadPapers, MAX_BATCH_PAPERS } =
   await import("@/features/downloads/batch-download")
 const { toast } = await import("sonner")
+const { loadPdf } = await import("@/features/downloads/load-pdf")
 
 const paper = (n: number) => ({
   url: `https://pdf.example/${n}.pdf`,
@@ -52,15 +53,14 @@ beforeEach(() => {
 })
 
 describe("batchDownloadPapers", () => {
-  it("zips every paper, uses the cache first and stores what it fetched", async () => {
+  it("zips every paper, reads saved copies and saves what it fetched", async () => {
     cache.set(paper(2).url, bytes("cached-2"))
 
-    const { result, last, updates } = await run([paper(1), paper(2), paper(3)], { years: ["2024"] })
+    const { result, last } = await run([paper(1), paper(2), paper(3)], { years: ["2024"] })
 
     expect(result).toBe(true)
     expect(fetch).toHaveBeenCalledTimes(2)
     expect(cache.has(paper(1).url) && cache.has(paper(3).url)).toBe(true)
-    expect(updates.some((u) => u.currentPaper === "1 cached • 2 to download")).toBe(true)
     expect(last).toMatchObject({
       status: "complete",
       percentage: 100,
@@ -131,5 +131,56 @@ describe("batchDownloadPapers", () => {
       error: "Maximum 50 papers can be downloaded at once",
     })
     expect(toast.error).toHaveBeenCalledWith("Maximum 50 papers can be downloaded at once")
+  })
+
+  it("moves the bar as the bytes of one paper arrive", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        const chunks = [0, 1, 2, 3]
+        const body = new ReadableStream({
+          pull: (controller) =>
+            chunks.shift() === undefined
+              ? controller.close()
+              : controller.enqueue(new Uint8Array(25)),
+        })
+        return new Response(body, { headers: { "content-length": "100" } })
+      }),
+    )
+
+    const { updates } = await run([paper(11), paper(12)])
+
+    const whileFirst = updates.filter((u) => u.currentPaper === "Downloading 1 of 2")
+    expect(whileFirst.map((u) => u.percentage)).toEqual([5, 15, 25, 35, 45, 45])
+  })
+
+  it("joins a load that is already running", async () => {
+    let arrive = () => {}
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise((resolve) => (arrive = () => resolve(new Response(bytes("one")))))),
+    )
+    const preview = loadPdf(paper(21).url, paper(21).fileName)
+
+    const zipped = batchDownloadPapers([paper(21)], {}, (progress) => {
+      if (progress.status === "downloading") setTimeout(() => arrive())
+    })
+
+    expect(await zipped).toBe(true)
+    await preview
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(cache.has(paper(21).url)).toBe(true)
+  })
+
+  it("still zips when the offline copy cannot be written", async () => {
+    vi.spyOn(cache, "set").mockImplementation(() => {
+      throw new Error("quota exceeded")
+    })
+
+    const { result, last } = await run([paper(31), paper(32)])
+
+    vi.mocked(cache.set).mockRestore()
+    expect(result).toBe(true)
+    expect(last).toMatchObject({ currentPaper: "2 papers downloaded" })
   })
 })

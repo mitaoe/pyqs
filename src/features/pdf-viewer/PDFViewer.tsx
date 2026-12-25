@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useLayoutEffect, useCallback, useRef } from "react"
+import { useEffect, useLayoutEffect, useCallback, useRef } from "react"
 import {
   X,
   Download,
@@ -12,8 +12,6 @@ import {
 import { buttonLook } from "@/components/button"
 import PaperChips from "@/components/PaperChips"
 import type { PaperRow, PaperSummary } from "@/features/catalog/types"
-import { downloadFile } from "@/features/downloads/download-file"
-import { saveBlob } from "@/features/downloads/save-blob"
 import { motion, useIsPresent } from "motion/react"
 import { usePreviewDocument, VIEWER_URL } from "./usePreviewDocument"
 
@@ -25,6 +23,8 @@ interface PDFViewerProps {
   onPrev?: () => void
   onNext?: () => void
   onFailure?: () => void
+  onDownload: (loaded?: { blob: Blob; fileName: string }) => void
+  isDownloading: boolean
 }
 
 const FOCUSABLE_SELECTOR =
@@ -49,8 +49,9 @@ export default function PDFViewer({
   onPrev,
   onNext,
   onFailure,
+  onDownload,
+  isDownloading,
 }: PDFViewerProps) {
-  const [downloading, setDownloading] = useState(false)
   const overlayRef = useRef<HTMLDivElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
   const isPresent = useIsPresent()
@@ -106,20 +107,6 @@ export default function PDFViewer({
       first.focus()
     }
   }, [])
-
-  const handleDownload = useCallback(async () => {
-    if (downloading) return
-    setDownloading(true)
-    try {
-      if (preview.file) return saveBlob(preview.file.blob, preview.file.fileName)
-      const succeeded = await downloadFile(paper.url, paper.fileName, paper)
-      if (!succeeded) {
-        onFailure?.()
-      }
-    } finally {
-      setDownloading(false)
-    }
-  }, [paper, preview.file, downloading, onFailure])
 
   return (
     <motion.div
@@ -182,18 +169,18 @@ export default function PDFViewer({
               </button>
             )}
             <button
-              onClick={handleDownload}
-              disabled={downloading}
-              aria-label={downloading ? "Downloading paper" : "Download paper"}
+              onClick={() => onDownload(preview.file)}
+              disabled={isDownloading}
+              aria-label={isDownloading ? "Downloading paper" : "Download paper"}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 hover:shadow-md ${buttonLook.filled}`}
             >
-              {downloading ? (
+              {isDownloading ? (
                 <SpinnerGap size={16} className="animate-spin" />
               ) : (
                 <Download size={16} weight="bold" />
               )}
               <span className="hidden sm:inline">
-                {downloading ? "Downloading..." : "Download"}
+                {isDownloading ? "Downloading..." : "Download"}
               </span>
             </button>
 

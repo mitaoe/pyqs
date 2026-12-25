@@ -4,10 +4,9 @@ import { useRef, useState } from "react"
 import { toast } from "sonner"
 import type { PaperFilters } from "@/features/catalog/papers"
 import type { PaperSummary } from "@/features/catalog/types"
-import { batchDownloadPapers, MAX_BATCH_PAPERS } from "@/features/downloads/batch-download"
-import { downloadFile } from "@/features/downloads/download-file"
+import { MAX_BATCH_PAPERS } from "@/features/downloads/batch-download"
 import type { BatchDownloadProgress } from "@/features/downloads/types"
-import { useServerStatus } from "@/features/server-status/ServerStatusProvider"
+import type { PaperDownload } from "./usePaperDownload"
 
 const CLOSE_AFTER_COMPLETE_MS = 1000
 const CLOSE_AFTER_ERROR_MS = 3000
@@ -16,8 +15,8 @@ export function useBatchDownload(
   selectedPapers: PaperSummary[],
   filters: PaperFilters,
   onDownloaded: (papers: PaperSummary[]) => void,
+  { download, downloadZip, refuseWhenDown }: PaperDownload,
 ) {
-  const { isServerDown } = useServerStatus()
   const [progress, setProgress] = useState<BatchDownloadProgress | null>(null)
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -45,7 +44,7 @@ export function useBatchDownload(
       failedCount: 0,
     })
 
-    await batchDownloadPapers(batch, filters, (update) => {
+    await downloadZip(batch, filters, (update) => {
       setProgress(update)
       if (update.status === "complete") onDownloaded(batch)
 
@@ -60,10 +59,7 @@ export function useBatchDownload(
   }
 
   const start = async () => {
-    if (isServerDown) {
-      toast.error("Paper storage is currently unreachable. Please try again later.")
-      return
-    }
+    if (refuseWhenDown()) return
 
     if (selectedPapers.length === 0) {
       toast.error("No papers selected for download")
@@ -73,7 +69,7 @@ export function useBatchDownload(
     if (selectedPapers.length === 1) {
       const paper = selectedPapers[0]
       const toastId = toast.loading(`Downloading ${paper.fileName}...`)
-      const success = await downloadFile(paper.url, paper.fileName)
+      const success = await download(paper)
       toast.dismiss(toastId)
       if (success) onDownloaded(selectedPapers)
       return

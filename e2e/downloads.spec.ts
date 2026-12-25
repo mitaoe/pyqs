@@ -79,6 +79,25 @@ test("papers that share a file name are listed, selected and zipped separately",
   expect(Object.keys(zip.files).sort()).toEqual([`${name} (2).pdf`, `${name}.pdf`])
 })
 
+test("one selected paper is kept on the device", async ({ page, storage }) => {
+  await openSubject(page)
+  const card = paperCards(page).first()
+  const save = async () => {
+    await page.getByRole("button", { name: "Enter selection mode" }).locator(visible).click()
+    await card.click()
+    const download = page.waitForEvent("download")
+    await page.getByRole("button", { name: "Download 1 Paper" }).click()
+    return readFile((await (await download).path())!)
+  }
+  expect(await save()).toEqual(PDF_BYTES)
+
+  storage.isUp = false
+  const requested = () => storage.requests.filter((url) => url.endsWith(".pdf")).length
+  const before = requested()
+  expect(await save()).toEqual(PDF_BYTES)
+  expect(requested()).toBe(before)
+})
+
 test("select all picks every visible paper", async ({ page }) => {
   await openSubject(page)
   await page.getByRole("button", { name: "Enter selection mode" }).locator(visible).click()
