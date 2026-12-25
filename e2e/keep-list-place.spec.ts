@@ -7,10 +7,10 @@ const subjectButton = (page: Page) => page.getByRole("button", { name: SUBJECT }
 const arrow = (page: Page) => page.getByRole("button", { name: "Back to Subjects" })
 const scrollTop = (page: Page) =>
   page.locator("#scrollable-content").evaluate((element) => element.scrollTop)
-const scrollToPlace = (page: Page) =>
-  page.locator("#scrollable-content").evaluate((element, place) => {
-    element.scrollTop = place
-  }, PLACE)
+const scrollToPlace = (page: Page, place = PLACE) =>
+  page.locator("#scrollable-content").evaluate((element, top) => {
+    element.scrollTop = top
+  }, place)
 
 async function openWithoutScrolling(page: Page) {
   await subjectButton(page).evaluate((element: HTMLElement) => element.click())
@@ -113,7 +113,8 @@ test("a fresh visit to the list starts at the top", async ({ page }) => {
 
 test("the arrow on a shared link opens the list without leaving the site", async ({ page }) => {
   await openSubject(page)
-  await arrow(page).click()
+  await scrollToPlace(page, 60)
+  await arrow(page).evaluate((element: HTMLElement) => element.click())
   await expectListAt(page, 0)
   await page.goBack()
   await expect(page).toHaveURL(SUBJECT_URL)
