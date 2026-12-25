@@ -3,19 +3,20 @@
 import { CheckSquare, Download, Eye, Square } from "@phosphor-icons/react"
 import FadeIn from "@/components/animations/FadeIn"
 import type { PaperSummary } from "@/features/catalog/types"
-import type { PaperCollectionProps } from "./paper-collection"
+import { selectableCardProps, type PaperCollectionProps } from "./paper-collection"
 
-export default function PaperGrid({
-  papers,
-  labelsByUrl,
-  isSelectMode,
-  isSelected,
-  onToggleSelected,
-  onPreview,
-  onDownload,
-  isDownloading,
-  isServerDown,
-}: PaperCollectionProps) {
+export default function PaperGrid(props: PaperCollectionProps) {
+  const {
+    papers,
+    labelsByUrl,
+    isSelectMode,
+    isSelected,
+    onToggleSelected,
+    onPreview,
+    onDownload,
+    isDownloading,
+    isServerDown,
+  } = props
   return (
     <div
       data-papers-list=""
@@ -33,8 +34,12 @@ export default function PaperGrid({
               isSelected(paper.url)
                 ? "border-brand shadow-md/100 shadow-brand/20 hover:shadow-initial"
                 : "border-accent/30 hover:border-accent/50"
-            } ${isSelectMode ? "cursor-pointer" : ""}`}
-            onClick={isSelectMode ? () => onToggleSelected(paper.url) : undefined}
+            } ${
+              isSelectMode
+                ? "cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+                : ""
+            }`}
+            {...selectableCardProps(paper, props)}
             onContextMenu={(e) => e.preventDefault()}
           >
             <div className="mb-4">
