@@ -92,8 +92,8 @@ export default function SubjectPapersView({
   const hasPreviousPaper = previewIndex > 0
   const hasNextPaper = previewIndex >= 0 && previewIndex < filteredPapers.length - 1
 
-  const openPreview = (paper: DescribedPaper) => {
-    if (refuseWhenDown("Preview is unavailable.")) return
+  const openPreview = async (paper: DescribedPaper) => {
+    if (isServerDown && (await refuseWhenDown([paper], "Preview is unavailable."))) return
     openOverlay("preview", paper.url)
   }
 
@@ -105,7 +105,6 @@ export default function SubjectPapersView({
     onPreview: openPreview,
     onDownload: download,
     isDownloading,
-    isServerDown,
   }
 
   return (
@@ -129,11 +128,7 @@ export default function SubjectPapersView({
       </FadeIn>
 
       {selection.isSelectMode && selection.selectedCount > 0 && (
-        <BatchDownloadButton
-          selectedCount={selection.selectedCount}
-          disabled={isServerDown}
-          onClick={batch.start}
-        />
+        <BatchDownloadButton selectedCount={selection.selectedCount} onClick={batch.start} />
       )}
 
       {batch.progress && (

@@ -208,16 +208,22 @@ test("closing the preview twice in a row does not reach the page behind it", asy
   expect(await clicks.jsonValue()).toEqual([])
 })
 
-test("when paper storage is down, a banner explains and downloads are disabled", async ({
+test("when paper storage is down, a banner explains and unsaved papers are refused", async ({
   page,
   storage,
 }) => {
   storage.isUp = false
   await openSubject(page)
+  const card = paperCards(page).first()
+  const refusal = page.getByText("Paper storage is currently unreachable.")
 
   await expect(page.getByText("Paper Storage Is Currently Unreachable")).toBeVisible()
-  await expect(downloadButton(paperCards(page).first())).toBeDisabled()
-  await expect(previewButton(paperCards(page).first())).toBeDisabled()
+  await downloadButton(card).click()
+  await expect(refusal.filter({ hasText: "Please try again later." })).toBeVisible()
+  await previewButton(card).click()
+  await expect(refusal.filter({ hasText: "Preview is unavailable." })).toBeVisible()
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  expect(storage.requests.filter((url) => url.endsWith(".pdf"))).toEqual([])
 
   const healthChecks = () => storage.requests.filter((url) => new URL(url).pathname === "/").length
   await expect.poll(healthChecks).toBeGreaterThanOrEqual(2)
@@ -226,7 +232,43 @@ test("when paper storage is down, a banner explains and downloads are disabled",
   storage.isUp = true
   await page.getByRole("button", { name: "Recheck server status" }).click()
   await expect(page.getByText("Paper Storage Is Currently Unreachable")).toHaveCount(0)
-  await expect(downloadButton(paperCards(page).first())).toBeEnabled()
+})
+
+test("papers saved on the device still open and download while storage is down", async ({
+  page,
+  storage,
+}) => {
+  await openSubject(page)
+  const save = async (button: import("@playwright/test").Locator) => {
+    const download = page.waitForEvent("download")
+    await button.click()
+    await download
+  }
+  const select = async () => {
+    await page.getByRole("button", { name: "Enter selection mode" }).locator(visible).click()
+    await paperCards(page).nth(0).click()
+    await paperCards(page).nth(1).click()
+  }
+  await save(downloadButton(paperCards(page).nth(0)))
+  await save(downloadButton(paperCards(page).nth(1)))
+
+  storage.isUp = false
+  await page.reload()
+  await expect(page.getByText("Paper Storage Is Currently Unreachable")).toBeVisible()
+  const requested = () => storage.requests.filter((url) => url.endsWith(".pdf")).length
+  const before = requested()
+
+  await previewButton(paperCards(page).first()).click()
+  await expect(
+    page.frameLocator("[role=dialog] iframe").locator(".page canvas").first(),
+  ).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  await save(downloadButton(paperCards(page).first()))
+  await select()
+  await save(page.getByRole("button", { name: "Download 2 Papers" }))
+
+  expect(requested()).toBe(before)
 })
 
 test("papers already saved on the device stay listed and download without the network", async ({

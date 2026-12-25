@@ -56,6 +56,18 @@ export class CacheDatabase {
     })
   }
 
+  async hasPdf(url: string): Promise<boolean> {
+    const db = await this.getDB()
+    const transaction = db.transaction([STORE_NAME], "readonly")
+    const index = transaction.objectStore(STORE_NAME).index("url")
+
+    return new Promise((resolve, reject) => {
+      const request = index.getKey(url)
+      request.onsuccess = () => resolve(request.result !== undefined)
+      request.onerror = () => reject(new Error("Failed to look for PDF"))
+    })
+  }
+
   async getPdfById(id: string): Promise<PdfCacheEntry | null> {
     const db = await this.getDB()
     const transaction = db.transaction([STORE_NAME], "readonly")

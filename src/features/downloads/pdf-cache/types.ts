@@ -30,6 +30,7 @@ export interface CacheManager {
     year: string,
   ): Promise<void>
   getPdf(url: string): Promise<ArrayBuffer | null>
+  hasPdf(url: string): Promise<boolean>
   removePdf(url: string): Promise<void>
   clearAllCache(): Promise<void>
   getCacheStats(): Promise<CacheStats>

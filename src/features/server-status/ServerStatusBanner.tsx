@@ -24,8 +24,8 @@ export default function ServerStatusBanner() {
               Paper Storage Is Currently Unreachable
             </p>
             <p className="text-xs sm:text-sm mt-0.5 opacity-90">
-              The paper storage service is temporarily unavailable. Download and preview features
-              are disabled until it&apos;s back online.
+              The paper storage service is temporarily unavailable. Only papers saved on this device
+              can be opened or downloaded until it&apos;s back online.
             </p>
           </div>
         </div>

@@ -46,7 +46,7 @@ interface PaperActionsProps {
 }
 
 export function PaperActions({ paper, collection, layout }: PaperActionsProps) {
-  const { onPreview, onDownload, isDownloading, isServerDown } = collection
+  const { onPreview, onDownload, isDownloading } = collection
   const isCard = layout === "card"
   const size = isCard ? "flex-1 justify-center" : ""
   const labelClassName = isCard ? undefined : "hidden sm:inline"
@@ -60,7 +60,6 @@ export function PaperActions({ paper, collection, layout }: PaperActionsProps) {
           e.stopPropagation()
           onPreview(paper)
         }}
-        disabled={isServerDown}
         aria-label="Preview"
         className={`${size} ${shape} ${buttonLook.quiet}`}
       >
@@ -72,7 +71,7 @@ export function PaperActions({ paper, collection, layout }: PaperActionsProps) {
           e.stopPropagation()
           onDownload(paper)
         }}
-        disabled={isDownloading(paper) || isServerDown}
+        disabled={isDownloading(paper)}
         aria-label="Download"
         className={`${size} ${shape} ${buttonLook.filled}`}
       >
