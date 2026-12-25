@@ -1411,13 +1411,10 @@ async function connectToMongoDB(): Promise<mongoose.Connection> {
 }
 
 async function getNestedFiles(
-    baseUrl: string,
-    path: string = ""
+    folderUrl: string
 ): Promise<{ path: string; isDirectory: boolean }[]> {
-    const fullUrl = baseUrl + path;
-
     try {
-        const items = await fetchDirectory(fullUrl);
+        const items = await fetchDirectory(folderUrl);
 
         const result: { path: string; isDirectory: boolean }[] = [];
 
@@ -1430,7 +1427,7 @@ async function getNestedFiles(
 
         for (const item of items) {
             if (item.isDirectory) {
-                const nestedItems = await getNestedFiles(baseUrl, item.path);
+                const nestedItems = await getNestedFiles(item.path);
                 result.push(...nestedItems);
             }
         }
@@ -1442,7 +1439,7 @@ async function getNestedFiles(
             `Error fetching nested files: ${
                 error instanceof Error ? error.message : String(error)
             }`,
-            { baseUrl, path }
+            { folderUrl }
         );
         return [];
     }
