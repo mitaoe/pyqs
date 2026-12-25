@@ -58,6 +58,10 @@ test("view mode switches between grid and list", async ({ page, isMobile }) => {
 test("phones get the list view", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phone layout only")
   await expect(page.locator("[data-papers-list].grid")).toHaveCount(0)
+
+  const card = paperCards(page).first()
+  await expect(card.getByRole("button", { name: "Preview" })).toBeVisible()
+  await expect(card.getByRole("button", { name: "Download" })).toBeVisible()
 })
 
 test("the select-mode tip shows once", async ({ page }) => {

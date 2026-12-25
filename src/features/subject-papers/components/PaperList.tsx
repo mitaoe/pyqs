@@ -82,6 +82,7 @@ export default function PaperList({
                     onPreview(paper)
                   }}
                   disabled={isServerDown}
+                  aria-label="Preview"
                   className="flex items-center gap-2 bg-accent/20 text-content rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200 hover:bg-accent/30 focus:outline-hidden focus:ring-2 focus:ring-accent/50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Eye size={16} weight="duotone" />
@@ -93,6 +94,7 @@ export default function PaperList({
                     onDownload(paper)
                   }}
                   disabled={isDownloading(paper) || isServerDown}
+                  aria-label="Download"
                   className="flex items-center gap-2 bg-brand text-white rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200 hover:bg-brand/90 focus:outline-hidden focus:ring-2 focus:ring-brand/50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Download

@@ -4,8 +4,10 @@ import { expect, openSubject, paperCards, PDF_BYTES, test } from "./fixtures"
 
 const visible = "visible=true"
 
-const previewButton = (card: import("@playwright/test").Locator) => card.locator("button").nth(0)
-const downloadButton = (card: import("@playwright/test").Locator) => card.locator("button").nth(1)
+const previewButton = (card: import("@playwright/test").Locator) =>
+  card.getByRole("button", { name: "Preview" })
+const downloadButton = (card: import("@playwright/test").Locator) =>
+  card.getByRole("button", { name: "Download" })
 
 test("a single paper downloads straight from paper storage", async ({ page, storage }) => {
   await openSubject(page)
