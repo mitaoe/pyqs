@@ -12,7 +12,7 @@ export default function FilterControl({ filtersState, buttonClassName }: FilterC
   const { isAnyFilterActive, showFilters, toggleShowFilters } = filtersState
 
   return (
-    <div className="relative">
+    <div className="relative" data-filter-control>
       <button
         onClick={toggleShowFilters}
         className={`${buttonClassName} rounded-lg transition-colors ${

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import { AnimatePresence } from "motion/react"
 import { toast } from "sonner"
@@ -13,6 +13,7 @@ import PDFViewer from "@/features/pdf-viewer/PDFViewer"
 import { useServerStatus } from "@/features/server-status/ServerStatusProvider"
 import { useBatchDownload } from "../hooks/useBatchDownload"
 import { useEntranceDelay } from "../hooks/useEntranceDelay"
+import { useOverlayHistory } from "../hooks/useOverlayHistory"
 import { usePaperDownload } from "../hooks/usePaperDownload"
 import { usePaperFilters } from "../hooks/usePaperFilters"
 import { usePaperSelection } from "../hooks/usePaperSelection"
@@ -46,14 +47,16 @@ export default function SubjectPapersView({
   const isEntering = useEntranceDelay(ENTRANCE_DELAY_MS)
   const { viewMode, setViewMode, toggleViewMode } = useViewMode()
   const { showTutorial, dismissTutorial } = useSelectTutorial()
-  const filtersState = usePaperFilters(papers)
+  const overlayHistory = useOverlayHistory()
+  const { previewUrl, openOverlay, closeOverlay, showPreview } = overlayHistory
+  const filtersState = usePaperFilters(papers, overlayHistory)
   const { filteredPapers, filters } = filtersState
   const labelsByUrl = useMemo(() => sameNameLabels(papers), [papers])
   const rowsByUrl = useMemo(() => paperRows(papers, labelsByUrl), [papers, labelsByUrl])
   const selection = usePaperSelection(filteredPapers)
   const { download, isDownloading } = usePaperDownload()
   const batch = useBatchDownload(selection.selectedList, filters, selection.deselectDownloaded)
-  const [previewPaper, setPreviewPaper] = useState<PaperSummary | null>(null)
+  const closePreview = useCallback(() => closeOverlay("preview"), [closeOverlay])
 
   usePublicSubjectUrl(subject)
 
@@ -68,7 +71,7 @@ export default function SubjectPapersView({
       description: "Redirecting to the subject list",
       duration: 4000,
     })
-    const timer = setTimeout(() => router.push("/papers"), UNKNOWN_SUBJECT_REDIRECT_MS)
+    const timer = setTimeout(() => router.replace("/papers"), UNKNOWN_SUBJECT_REDIRECT_MS)
     return () => clearTimeout(timer)
   }, [isKnownSubject, subject, router])
 
@@ -80,9 +83,8 @@ export default function SubjectPapersView({
     return <EmptyPapers subject={subject} filtersState={filtersState} />
   }
 
-  const previewIndex = previewPaper
-    ? filteredPapers.findIndex((paper) => paper.url === previewPaper.url)
-    : -1
+  const previewPaper = papers.find((paper) => paper.url === previewUrl)
+  const previewIndex = filteredPapers.findIndex((paper) => paper.url === previewUrl)
   const hasPreviousPaper = previewIndex > 0
   const hasNextPaper = previewIndex >= 0 && previewIndex < filteredPapers.length - 1
 
@@ -91,7 +93,7 @@ export default function SubjectPapersView({
       toast.error("Paper storage is currently unreachable. Preview is unavailable.")
       return
     }
-    setPreviewPaper(paper)
+    openOverlay("preview", paper.url)
   }
 
   const collectionProps = {
@@ -152,13 +154,13 @@ export default function SubjectPapersView({
             paper={previewPaper}
             label={labelsByUrl.get(previewPaper.url)}
             row={rowsByUrl.get(previewPaper.url)}
-            onClose={() => setPreviewPaper(null)}
+            onClose={closePreview}
             onFailure={recordFailure}
             onPrev={
-              hasPreviousPaper ? () => setPreviewPaper(filteredPapers[previewIndex - 1]) : undefined
+              hasPreviousPaper ? () => showPreview(filteredPapers[previewIndex - 1].url) : undefined
             }
             onNext={
-              hasNextPaper ? () => setPreviewPaper(filteredPapers[previewIndex + 1]) : undefined
+              hasNextPaper ? () => showPreview(filteredPapers[previewIndex + 1].url) : undefined
             }
           />
         )}

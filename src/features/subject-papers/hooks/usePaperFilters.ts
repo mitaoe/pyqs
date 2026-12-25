@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import {
   EMPTY_FILTERS,
   EXAM_TYPE_OPTIONS,
@@ -11,15 +11,19 @@ import {
   type PaperFilters,
 } from "@/features/catalog/papers"
 import type { PaperSummary } from "@/features/catalog/types"
+import type { OverlayHistory } from "./useOverlayHistory"
 
 export interface FilterOptions {
   years: string[]
   examTypes: string[]
 }
 
-export function usePaperFilters(papers: PaperSummary[]) {
+export function usePaperFilters(
+  papers: PaperSummary[],
+  { isOpen, openOverlay, closeOverlay }: OverlayHistory,
+) {
   const [filters, setFilters] = useState<PaperFilters>(EMPTY_FILTERS)
-  const [showFilters, setShowFilters] = useState(false)
+  const showFilters = isOpen("filters")
 
   const filteredPapers = useMemo(() => filterPapers(papers, filters), [papers, filters])
 
@@ -28,14 +32,27 @@ export function usePaperFilters(papers: PaperSummary[]) {
     [papers],
   )
 
+  useEffect(() => {
+    if (!showFilters) return
+
+    const closeOnOutsideClick = (event: MouseEvent) => {
+      if (!event.isTrusted || (event.target as Element).closest("[data-filter-control]")) return
+      event.preventDefault()
+      event.stopPropagation()
+      closeOverlay("filters")
+    }
+    document.addEventListener("click", closeOnOutsideClick, true)
+    return () => document.removeEventListener("click", closeOnOutsideClick, true)
+  }, [showFilters, closeOverlay])
+
   return {
     filters,
     filteredPapers,
     options,
     isAnyFilterActive: hasActiveFilters(filters),
     showFilters,
-    toggleShowFilters: () => setShowFilters((prev) => !prev),
-    closeFilters: () => setShowFilters(false),
+    toggleShowFilters: () => (showFilters ? closeOverlay : openOverlay)("filters"),
+    closeFilters: () => closeOverlay("filters"),
     toggleFilter: (key: keyof PaperFilters, value: string) =>
       setFilters((prev) => toggleFilterValue(prev, key, value)),
     clearFilters: () => setFilters(EMPTY_FILTERS),
