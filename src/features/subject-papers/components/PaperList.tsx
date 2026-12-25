@@ -6,6 +6,7 @@ import type { PaperCollectionProps } from "./paper-collection"
 
 export default function PaperList({
   papers,
+  labelsByUrl,
   isSelectMode,
   isSelected,
   onToggleSelected,
@@ -62,6 +63,11 @@ export default function PaperList({
                   <span className="px-2 py-0.5 bg-primary/60 rounded-md text-xs font-medium whitespace-nowrap">
                     {paper.examType}
                   </span>
+                  {labelsByUrl.has(paper.url) && (
+                    <span className="px-2 py-0.5 bg-accent/20 rounded-md text-xs font-medium wrap-anywhere">
+                      {labelsByUrl.get(paper.url)}
+                    </span>
+                  )}
                 </div>
                 <h3 className="text-sm sm:text-base font-medium text-content truncate">
                   {paper.fileName}

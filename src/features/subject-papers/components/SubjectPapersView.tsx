@@ -1,11 +1,12 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import { AnimatePresence } from "motion/react"
 import { toast } from "sonner"
 import FadeIn from "@/components/animations/FadeIn"
 import { scrollToTop } from "@/components/layout/scroll-container"
+import { sameNameLabels } from "@/features/catalog/same-name-labels"
 import type { PaperSummary } from "@/features/catalog/types"
 import PDFViewer from "@/features/pdf-viewer/PDFViewer"
 import { useServerStatus } from "@/features/server-status/ServerStatusProvider"
@@ -46,6 +47,7 @@ export default function SubjectPapersView({
   const { showTutorial, dismissTutorial } = useSelectTutorial()
   const filtersState = usePaperFilters(papers)
   const { filteredPapers, filters } = filtersState
+  const labelsByUrl = useMemo(() => sameNameLabels(papers), [papers])
   const selection = usePaperSelection(filteredPapers)
   const { download, isDownloading } = usePaperDownload()
   const batch = useBatchDownload(selection.selectedList, filters, selection.exitSelectMode)
@@ -92,6 +94,7 @@ export default function SubjectPapersView({
 
   const collectionProps = {
     papers: filteredPapers,
+    labelsByUrl,
     isSelectMode: selection.isSelectMode,
     isSelected: selection.isSelected,
     onToggleSelected: selection.togglePaper,
@@ -144,6 +147,7 @@ export default function SubjectPapersView({
           <PDFViewer
             key="pdf-viewer"
             paper={previewPaper}
+            label={labelsByUrl.get(previewPaper.url)}
             onClose={() => setPreviewPaper(null)}
             onFailure={recordFailure}
             onPrev={
