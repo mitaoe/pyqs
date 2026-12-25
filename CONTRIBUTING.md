@@ -90,6 +90,8 @@ pnpm pyq-gen --interactive     # review each subject match as it is classified
 pnpm crawl                     # write the directory tree for /browse to MongoDB
 ```
 
+A paper's subject is read from its file name. `data/exclusions.json` lists the files that are left out of the catalog, such as timetables and charts. When a paper's file name does not give its subject, add its path to `data/file-subjects.json` with a name from `data/variations.json`.
+
 The college server answers HTTP 400 when asked to list a folder named `E&TC`, although the files inside open by their exact path. For those folders `pnpm pyq-gen` reads the saved keys in `data/unlistable-papers.json` instead, and logs `Listing refused (400), using N keys`. The keys are only used for a folder the server refuses to list; if the server lists it again, they are ignored and the run reports them as not needed so you can remove them. A refused folder with no saved keys is reported at the end of the run and stops the catalog from being saved.
 
 The new catalog replaces the old one in a single write, so the site always reads one or the other. If any folder could not be listed, no papers were found or the save fails, `pnpm pyq-gen` prints the reason, exits with an error and leaves the old catalog in place.

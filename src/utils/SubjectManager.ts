@@ -27,6 +27,7 @@ interface VariationsJson {
 
 type ExclusionsJson = string[] // List of file paths to exclude
 type UnclassifiedJson = string[] // List of unclassified file paths
+type FileSubjectsJson = Record<string, string>
 
 export class SubjectManager {
   private dataDir: string
@@ -34,6 +35,7 @@ export class SubjectManager {
   private variations: VariationsJson = {}
   private exclusions: ExclusionsJson = []
   private unclassified: UnclassifiedJson = []
+  private fileSubjects: FileSubjectsJson = {}
   private initialized = false
 
   constructor(dataDir?: string) {
@@ -52,6 +54,7 @@ export class SubjectManager {
       await this.loadVariations()
       await this.loadExclusions()
       await this.loadUnclassified()
+      await this.loadFileSubjects()
       this.initialized = true
     } catch (error) {
       console.error("Failed to initialize SubjectManager:", error)
@@ -130,6 +133,16 @@ export class SubjectManager {
       subjectKey,
       standard: this.subjects[subjectKey].standard,
     }
+  }
+
+  public getSubjectForFile(filePath: string): { subject: string; standardSubject: string } | null {
+    const entry = Object.entries(this.fileSubjects).find(([file]) => filePath.endsWith(`/${file}`))
+    const match = entry && this.getSubjectFromVariation(entry[1])
+    return match ? { subject: entry[1], standardSubject: match.standard } : null
+  }
+
+  public getFileSubjects(): FileSubjectsJson {
+    return { ...this.fileSubjects }
   }
 
   /**
@@ -294,6 +307,20 @@ export class SubjectManager {
         error instanceof Error ? error.message : String(error),
       )
       this.unclassified = []
+    }
+  }
+
+  private async loadFileSubjects(): Promise<void> {
+    try {
+      const filePath = path.join(this.dataDir, "file-subjects.json")
+      const data = await fs.readFile(filePath, "utf8")
+      this.fileSubjects = JSON.parse(data)
+    } catch (error: unknown) {
+      console.warn(
+        "Failed to load file subjects, using empty data.",
+        error instanceof Error ? error.message : String(error),
+      )
+      this.fileSubjects = {}
     }
   }
 

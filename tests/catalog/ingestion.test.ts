@@ -165,6 +165,27 @@ describe("parseExamType", () => {
 describe("subject classification data", () => {
   const dataDir = path.resolve(process.cwd(), "data")
 
+  it("gives a listed file its subject without affecting files with similar names", async () => {
+    const manager = new SubjectManager(dataDir)
+    await manager.initialize()
+    const url = (file: string) => `http://43.227.20.36:82/DigitalLibrary/${file}`
+
+    for (const [file, variation] of Object.entries(manager.getFileSubjects())) {
+      expect(manager.isExcluded(url(file)), file).toBe(false)
+      expect(manager.getSubjectForFile(url(file))?.subject, file).toBe(variation)
+    }
+    expect(
+      manager.getSubjectForFile(url("2%200%201%209/S%20Y/IT/SY_IT_Backlog_DEC%202019.pdf")),
+    ).toEqual({ subject: "COMPUTER NETWORK TECHNOLOGY", standardSubject: "Computer Networks" })
+    expect(
+      manager.getSubjectForFile(
+        url(
+          "2%200%202%204/SY%20BTECH%202024/SY%20Btech%20MSE%20OCT-NOV%202024/Chemical/SY%20Btech_CH_Chemical%20Engineering%20Thermodynamics_SEM-III_OCT%202024.pdf",
+        ),
+      ),
+    ).toBeNull()
+  })
+
   it("keeps every variation mapped to a defined subject with unique standard names", async () => {
     const manager = new SubjectManager(dataDir)
     await manager.initialize()
