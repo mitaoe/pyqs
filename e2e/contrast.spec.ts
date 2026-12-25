@@ -30,6 +30,7 @@ async function expectReadable(page: Page, button: Locator) {
   await page.mouse.move(0, 0)
   await expect.poll(() => button.evaluate(contrast)).toBeGreaterThanOrEqual(4.5)
   await button.hover()
+  await button.evaluate((element) => Promise.all(element.getAnimations().map((a) => a.finished)))
   await expect.poll(() => button.evaluate(contrast)).toBeGreaterThanOrEqual(4.5)
 }
 
@@ -86,6 +87,14 @@ for (const theme of ["light", "dark"]) {
       await card.click()
       await expectReadable(page, visible("Exit selection mode"))
       await expectReadable(page, page.getByRole("button", { name: "Download 1 Paper" }))
+    })
+
+    test("the storage warning is readable", async ({ page, storage }) => {
+      storage.isUp = false
+      await openSubject(page)
+      await expectReadable(page, page.getByText("Paper Storage Is Currently Unreachable"))
+      await expectReadable(page, page.getByText("The paper storage service"))
+      await expectReadable(page, page.getByRole("button", { name: "Recheck server status" }))
     })
   })
 }
