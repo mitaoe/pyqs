@@ -19,7 +19,11 @@ import { SubjectManager } from "../utils/SubjectManager";
 import { parseExamType } from "./exam-type";
 import { parseCatalogYear } from "./year";
 import { isPdfPath } from "./pdf";
-import { listFromKeys, relativeFolder } from "./unlistable";
+import {
+    listFromKeys,
+    loadUnlistableKeys,
+    relativeFolder,
+} from "./unlistable";
 import { parseLinks } from "./listing";
 import readline from "readline";
 import dotenv from "dotenv";
@@ -55,22 +59,6 @@ const METADATA_LOG_FILE = path.join(
 );
 
 const subjectManager = new SubjectManager();
-
-function loadUnlistableKeys(): string[] {
-    const file = path.join(process.cwd(), "data", "unlistable-papers.json");
-    if (!fs.existsSync(file)) {
-        return [];
-    }
-
-    const keys: unknown = JSON.parse(fs.readFileSync(file, "utf8"));
-    if (
-        !Array.isArray(keys) ||
-        !keys.every((key) => typeof key === "string")
-    ) {
-        throw new Error(`${file} must be an array of strings`);
-    }
-    return keys;
-}
 
 const unlistableKeys = loadUnlistableKeys();
 const foldersListedByServer = new Set<string>();

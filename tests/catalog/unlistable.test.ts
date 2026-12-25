@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest"
-import { listFromKeys, relativeFolder, toCatalogUrl } from "@/scripts/unlistable"
+import {
+  listFromKeys,
+  loadUnlistableKeys,
+  relativeFolder,
+  toCatalogUrl,
+} from "@/scripts/unlistable"
+import saved from "../../data/unlistable-papers.json"
 
 const BASE_URL =
   "http://43.227.20.36:82/DigitalLibrary/Old%20Question%20Papers/B%20Tech%20(Autonomy)/"
@@ -118,5 +124,11 @@ describe("listFromKeys", () => {
 
   it("never synthesises the top level when the root listing is refused", () => {
     expect(listFromKeys(BASE_URL, BASE_URL, KEYS)).toEqual([])
+  })
+})
+
+describe("loadUnlistableKeys", () => {
+  it("reads the saved keys for folders the server refuses to list", () => {
+    expect(loadUnlistableKeys()).toEqual(saved)
   })
 })

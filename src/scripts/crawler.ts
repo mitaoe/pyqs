@@ -8,17 +8,24 @@ import {
 } from "@/config/mappings";
 import path from "path";
 import fs from "fs";
-import DirectoryModel from "@/models/Directory";
 import dotenv from "dotenv";
 import { parseCatalogYear } from "./year";
 import { isPdfPath } from "./pdf";
 import { parseLinks } from "./listing";
+import {
+    assertCompleteCrawl,
+    isDirectoryListing,
+    replaceDirectory,
+} from "./save-catalog";
+import { listFromKeys, loadUnlistableKeys } from "./unlistable";
 
 dotenv.config();
 
 const MONGODB_URI = process.env.MONGODB_URI;
 const BASE_URL =
     "http://43.227.20.36:82/DigitalLibrary/Old%20Question%20Papers/B%20Tech%20(Autonomy)/";
+const unlistableKeys = loadUnlistableKeys();
+const missedPaths = new Set<string>();
 
 // Parse command line arguments
 const args = process.argv.slice(2);
@@ -112,16 +119,31 @@ async function fetchDirectory(path: string): Promise<DirectoryItem[]> {
             },
         });
 
+        if (response.status === 400) {
+            const items = listFromKeys(path, BASE_URL, unlistableKeys);
+            if (items.length > 0) {
+                log(
+                    "METADATA",
+                    `Listing refused (400), using ${items.length} keys: ${path}`
+                );
+                return items;
+            }
+        }
+
         if (!response.ok) {
             throw new Error(`Failed to fetch directory: ${response.status}`);
         }
 
         const html = await response.text();
+        if (!isDirectoryListing(html)) {
+            throw new Error("The response is not a directory listing");
+        }
         const items = parseDirectoryListing(html, path);
         log("INFO", `Found ${items.length} items in ${path}`);
         return items;
     } catch (error) {
         log("ERROR", `Failed to fetch directory ${path}:`, error);
+        missedPaths.add(path);
         return [];
     }
 }
@@ -536,9 +558,11 @@ async function crawl() {
         // Process files recursively
         await crawlDirectory(structure, BASE_URL);
 
-        // Delete existing documents
-        await DirectoryModel.deleteMany({});
-        log("METADATA", "Deleted existing documents");
+        assertCompleteCrawl(
+            structure.stats.totalFiles,
+            missedPaths,
+            "directory tree"
+        );
 
         // Clean and save the structure
         const cleanedStructure = cleanStructure(structure);
@@ -557,7 +581,7 @@ async function crawl() {
             "Structure verified as safe for MongoDB - no cyclic references detected"
         );
 
-        const result = await DirectoryModel.create({
+        await replaceDirectory({
             structure: cleanedStructure,
             meta: structure.meta,
             stats: {
@@ -567,41 +591,10 @@ async function crawl() {
             lastUpdated: new Date(),
         });
 
-        log("METADATA", "Document created with ID:", result._id);
-
-        // Verify the saved document
-        const savedDoc = (await DirectoryModel.findById(
-            result._id
-        ).lean()) as unknown as {
-            _id: string;
-            structure: DirectoryNode;
-            stats: DirectoryStats;
-            meta: DirectoryMeta;
-        };
-
-        if (!savedDoc) {
-            throw new Error("Failed to verify saved document");
-        }
-
-        log("METADATA", "Document saved successfully:", {
-            id: savedDoc._id,
-            stats: savedDoc.stats,
-            metaCounts: {
-                years: savedDoc.meta.years.length,
-                branches: savedDoc.meta.branches.length,
-                examTypes: savedDoc.meta.examTypes.length,
-                semesters: savedDoc.meta.semesters.length,
-            },
-            structureStats: {
-                hasRoot: savedDoc.structure?.name != null,
-                rootStats: savedDoc.structure?.stats,
-                childrenCount: Object.keys(savedDoc.structure?.children || {})
-                    .length,
-            },
-            lastUpdated: new Date(),
-        });
+        log("METADATA", "Directory tree saved:", structure.stats);
     } catch (error) {
         console.error("Error:", error);
+        process.exitCode = 1;
     } finally {
         await mongoose.disconnect();
         log("METADATA", "Disconnected from MongoDB");
