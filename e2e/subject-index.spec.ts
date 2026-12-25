@@ -8,8 +8,12 @@ test.beforeEach(async ({ page }) => {
 test("search comes before the letters, within reach of the top", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   const search = page.getByRole("textbox", { name: "Search for subjects" })
-  const box = (await search.boundingBox())!
-  expect(box.y + box.height).toBeLessThan(300)
+  await expect
+    .poll(async () => {
+      const box = (await search.boundingBox())!
+      return box.y + box.height
+    })
+    .toBeLessThan(300)
   await expect(page.getByText("Your one-stop destination")).toBeHidden()
 
   for (let i = 0; i < 4; i++) await page.keyboard.press("Tab")
