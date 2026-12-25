@@ -51,7 +51,7 @@ test("Back closes the preview and keeps the same place on the subject", async ({
   await expect(dialog(page)).toBeVisible()
   await page.goBack()
   await expect(dialog(page)).toHaveCount(0)
-  expect(appRequests.slice(loaded)).toEqual([])
+  expect(appRequests.slice(loaded).filter((url) => !url.startsWith("/pdfjs/"))).toEqual([])
 })
 
 test("next and previous add no history", async ({ page }) => {

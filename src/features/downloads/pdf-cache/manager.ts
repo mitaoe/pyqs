@@ -82,6 +82,14 @@ export class SimpleCacheManager implements CacheManager {
     }
   }
 
+  async removePdf(url: string): Promise<void> {
+    try {
+      await this.db.deletePdf(url)
+    } catch (error) {
+      console.error("Cache remove failed:", error)
+    }
+  }
+
   async clearAllCache(): Promise<void> {
     try {
       await this.db.clearAll()

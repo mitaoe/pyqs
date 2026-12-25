@@ -115,7 +115,7 @@ test("more than 50 selected papers download in two ZIPs without unticking any", 
   ).toBeVisible()
 })
 
-test("preview opens the PDF viewer and steps through papers", async ({ page, storage }) => {
+test("preview opens our own PDF viewer and steps through papers", async ({ page, storage }) => {
   await openSubject(page)
   const first = await paperCards(page).first().getAttribute("data-paper-file")
   const second = await paperCards(page).nth(1).getAttribute("data-paper-file")
@@ -130,7 +130,7 @@ test("preview opens the PDF viewer and steps through papers", async ({ page, sto
   await expect(dialog).toBeVisible()
   await expect(dialog.locator("iframe")).toHaveAttribute(
     "src",
-    /mozilla\.github\.io\/pdf\.js\/legacy\/web\/viewer\.html\?file=/,
+    /^\/pdfjs\/[\d.]+\/web\/viewer\.html\?file=$/,
   )
 
   await dialog.getByRole("button", { name: "Next PDF" }).click()
@@ -140,14 +140,12 @@ test("preview opens the PDF viewer and steps through papers", async ({ page, sto
 
   await page.keyboard.press("Escape")
   await expect(page.getByRole("dialog")).toHaveCount(0)
-  expect(storage.requests.some((url) => url.startsWith("https://mozilla.github.io/pdf.js/"))).toBe(
-    true,
-  )
+  expect(storage.requests.filter((url) => url.includes("mozilla"))).toEqual([])
 })
 
 test("the preview shows a spinner until the viewer has loaded", async ({ page }) => {
   await openSubject(page)
-  await page.route("https://mozilla.github.io/pdf.js/**", () => {})
+  await page.route("**/pdfjs/**/viewer.html*", () => {})
   await previewButton(paperCards(page).first()).click()
 
   const spinner = page.getByRole("dialog").locator(".animate-spin")

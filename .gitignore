@@ -47,3 +47,5 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+# pdf.js viewer assembled by next.config.ts
+/public/pdfjs/
