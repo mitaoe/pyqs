@@ -5,7 +5,6 @@ import fetch from "node-fetch";
 import {
     branchMappings,
     yearMappings,
-    examMappings,
     semesterMappings,
     STANDARD_VALUES,
     firstYearPatterns,
@@ -17,6 +16,7 @@ import {
 } from "./save-catalog";
 import { DirectoryNode, Paper } from "../types/paper";
 import { SubjectManager } from "../utils/SubjectManager";
+import { parseExamType } from "./exam-type";
 import { parseCatalogYear } from "./year";
 import { isPdfPath } from "./pdf";
 import { listFromKeys, relativeFolder } from "./unlistable";
@@ -454,45 +454,6 @@ function extractSemester(path: string, fileName: string): string {
     if (isFirstYearPaper(fileName, path)) {
         return STANDARD_VALUES.SEMESTERS.SEM1;
     }
-
-    return "Unknown";
-}
-
-function extractExamType(path: string, fileName: string): string {
-    const upperFileName = fileName.toUpperCase();
-    const pathParts = getPathParts(path);
-
-    for (const part of pathParts) {
-        if (
-            part.includes("RE EXAM") ||
-            part.includes("REEXAM") ||
-            part.includes("RE-EXAM")
-        ) {
-            return STANDARD_VALUES.EXAM_TYPES.ESE;
-        }
-    }
-
-    for (const [pattern, value] of Object.entries(examMappings)) {
-        const regex = new RegExp(`\\b${pattern}\\b`, "i");
-        if (regex.test(upperFileName)) {
-            return value;
-        }
-    }
-
-    for (const part of pathParts) {
-        for (const [pattern, value] of Object.entries(examMappings)) {
-            const regex = new RegExp(`\\b${pattern}\\b`, "i");
-            if (regex.test(part)) {
-                return value;
-            }
-        }
-    }
-
-    if (upperFileName.includes("END COURSE"))
-        return STANDARD_VALUES.EXAM_TYPES.ESE;
-    if (upperFileName.includes("UNIT TEST"))
-        return STANDARD_VALUES.EXAM_TYPES.UT;
-    if (upperFileName.includes("CYCLE")) return STANDARD_VALUES.EXAM_TYPES.CAT;
 
     return "Unknown";
 }
@@ -1081,7 +1042,7 @@ async function extractMetadata(
         const year = extractYear(filePath, fileName);
         const branch = extractBranch(filePath, fileName);
         const semester = extractSemester(filePath, fileName);
-        const examType = extractExamType(filePath, fileName);
+        const examType = parseExamType(filePath, fileName);
         const subjectInfo = await extractSubject(fileName, filePath, VERBOSE);
 
         const metadata: Paper = {
@@ -1316,7 +1277,7 @@ async function crawlDirectory(
                     year: extractYear(item.path, cleanName),
                     branch: extractBranch(item.path, cleanName),
                     semester: extractSemester(item.path, cleanName),
-                    examType: extractExamType(item.path, cleanName),
+                    examType: parseExamType(item.path, cleanName),
                     subject: "Unknown",
                     standardSubject: "Unknown",
                     isDirectory: true,
