@@ -169,7 +169,7 @@ test("closing the preview twice in a row does not reach the page behind it", asy
 
   const clicks = await page.evaluateHandle(() => {
     const behind: string[] = []
-    const viewer = document.querySelector('[role="dialog"]')!
+    const viewer = document.querySelector('[role="dialog"]')!.parentElement!
     document.addEventListener(
       "click",
       (event) => {

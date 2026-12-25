@@ -5,6 +5,40 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole("button", { name: SUBJECT })).toBeVisible()
 })
 
+test("search comes before the letters, within reach of the top", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  const search = page.getByRole("textbox", { name: "Search for subjects" })
+  await expect
+    .poll(async () => {
+      const box = (await search.boundingBox())!
+      return box.y + box.height
+    })
+    .toBeLessThan(300)
+  await expect(page.getByText("Your one-stop destination")).toBeHidden()
+
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Tab")
+  await expect(search).toBeFocused()
+})
+
+test("suggestions fit above a keyboard", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 450 })
+  await page.getByRole("textbox", { name: "Search for subjects" }).pressSequentially("e")
+  await expect(page.getByRole("listitem").first()).toBeVisible()
+  await expect(page.getByRole("list")).toBeInViewport({ ratio: 1 })
+})
+
+test("Go to top makes way while searching", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 450 })
+  const goToTop = page.getByRole("button", { name: "Go to top" })
+  await page.getByRole("button", { name: SUBJECT }).scrollIntoViewIfNeeded()
+  await expect(goToTop).toBeVisible()
+
+  await page.getByRole("textbox", { name: "Search for subjects" }).fill("comp")
+  await expect(goToTop).toBeHidden()
+  await page.getByRole("button", { name: "Clear search" }).click()
+  await expect(goToTop).toBeVisible()
+})
+
 test("only letters with subjects are enabled", async ({ page }) => {
   const letter = (l: string) =>
     page.getByRole("button", { name: `Jump to subjects starting with letter ${l}` })
