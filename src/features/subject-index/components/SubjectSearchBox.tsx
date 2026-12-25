@@ -1,9 +1,10 @@
 "use client"
 
 import { useState, useEffect, useRef, useMemo } from "react"
+import Link from "next/link"
 import { MagnifyingGlass, XCircle } from "@phosphor-icons/react"
 import { searchSubjects } from "@/features/catalog/subject-search"
-import { getHighlightedText } from "@/features/catalog/subjects"
+import { getHighlightedText, publicSubjectHref } from "@/features/catalog/subjects"
 import { useSubjectNavigation } from "../useSubjectNavigation"
 
 interface SubjectSearchBoxProps {
@@ -164,9 +165,14 @@ export default function SubjectSearchBox({ subjects }: SubjectSearchBoxProps) {
                   className={`group ${isActive ? "bg-accent/20" : ""}`}
                   ref={isActive ? selectedItemRef : null}
                 >
-                  <button
-                    className="w-full px-4 py-2.5 text-left text-content/80 group-hover:text-content group-hover:bg-accent/20 transition-all duration-150"
-                    onClick={() => handleSelectSubject(subject)}
+                  <Link
+                    href={publicSubjectHref(subject)}
+                    prefetch={false}
+                    className="inline-block w-full px-4 py-2.5 text-left text-content/80 group-hover:text-content group-hover:bg-accent/20 transition-all duration-150"
+                    onNavigate={(event) => {
+                      event.preventDefault()
+                      handleSelectSubject(subject)
+                    }}
                     {...prefetchHandlers(subject)}
                   >
                     {prefix}
@@ -179,7 +185,7 @@ export default function SubjectSearchBox({ subjects }: SubjectSearchBoxProps) {
                       {highlight}
                     </span>
                     {suffix}
-                  </button>
+                  </Link>
                 </li>
               )
             })}

@@ -8,6 +8,10 @@ export function subjectPath(subject: string): string {
   return `/papers/${subject.split("/").map(encodeURIComponent).join("/")}`
 }
 
+export function publicSubjectHref(subject: string): string {
+  return subject.includes("/") ? subjectPath(subject) : subjectHref(subject)
+}
+
 export function decodeSubjectParam(param: string): string {
   try {
     return decodeURIComponent(param)

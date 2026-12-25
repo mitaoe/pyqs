@@ -10,7 +10,7 @@ const download = (page: Page) => page.getByRole("button", { name: /Download .*Pa
 
 async function openFromList(page: Page) {
   await page.goto("/papers")
-  await page.getByRole("button", { name: SUBJECT }).click()
+  await page.getByRole("link", { name: SUBJECT }).click()
   await expect(paperCards(page).first()).toBeVisible()
   await expect(page).toHaveURL(SUBJECT_URL)
 }
@@ -53,10 +53,10 @@ test("leaving selection mode on the page leaves no extra step behind", async ({ 
 test("the arrow leaves the subject from selection mode", async ({ page }) => {
   await page.goto("/")
   await page.getByRole("link", { name: "Search Papers" }).click()
-  await page.getByRole("button", { name: SUBJECT }).click()
+  await page.getByRole("link", { name: SUBJECT }).click()
   await enter(page).click()
 
-  await page.getByRole("button", { name: "Back to Subjects" }).click()
+  await page.getByRole("link", { name: "Back to Subjects" }).click()
   await expect(page).toHaveURL("/papers")
   await page.goBack()
   await expect(page).toHaveURL("/")

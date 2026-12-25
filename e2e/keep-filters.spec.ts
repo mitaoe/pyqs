@@ -26,7 +26,7 @@ async function pick2023(page: Page) {
 }
 
 async function openFromList(page: Page) {
-  await page.getByRole("button", { name: SUBJECT }).click()
+  await page.getByRole("link", { name: SUBJECT }).click()
   await expect(paperCards(page).first()).toBeVisible()
   await expect(page).toHaveURL(SUBJECT_URL)
 }

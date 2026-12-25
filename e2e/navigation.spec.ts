@@ -18,7 +18,7 @@ test("home opens the subject list without downloading the catalog", async ({
   await page.getByRole("link", { name: "Search Papers" }).click()
   await expect(page).toHaveURL("/papers")
   await expect(page.getByRole("heading", { name: "Find Your Papers" })).toBeVisible()
-  await expect(page.getByRole("button", { name: SUBJECT })).toBeVisible()
+  await expect(page.getByRole("link", { name: SUBJECT })).toBeVisible()
 
   expect(appRequests.filter((url) => url.startsWith("/api/"))).toEqual([])
 })
@@ -34,12 +34,12 @@ test("a shared subject link renders straight away", async ({ page }) => {
 
 test("opening a subject from the list keeps the public URL and history", async ({ page }) => {
   await page.goto("/papers")
-  await page.getByRole("button", { name: SUBJECT }).click()
+  await page.getByRole("link", { name: SUBJECT }).click()
 
   await expect(paperCards(page).first()).toBeVisible()
   await expect(page).toHaveURL(SUBJECT_URL)
 
-  await page.getByRole("button", { name: "Back to Subjects" }).click()
+  await page.getByRole("link", { name: "Back to Subjects" }).click()
   await expect(page).toHaveURL("/papers")
   await expect(page.getByRole("heading", { name: "Find Your Papers" })).toBeVisible()
 
@@ -95,7 +95,7 @@ test("switching between the list and a subject does not replay the page transiti
   page,
 }) => {
   await page.goto("/papers")
-  await expect(page.getByRole("button", { name: SUBJECT })).toBeVisible()
+  await expect(page.getByRole("link", { name: SUBJECT })).toBeVisible()
   const transition = page.locator("#scrollable-content > div > div").first()
   await expect.poll(() => transition.evaluate((el) => getComputedStyle(el).opacity)).toBe("1")
   const lowest = async (samples: Promise<string[]>) => Math.min(...(await samples).map(Number))
@@ -116,12 +116,12 @@ test("switching between the list and a subject does not replay the page transiti
     )
 
   const opening = sampleOpacity()
-  await page.getByRole("button", { name: SUBJECT }).click()
+  await page.getByRole("link", { name: SUBJECT }).click()
   expect(await lowest(opening)).toBeGreaterThan(0.9)
   await expect(paperCards(page).first()).toBeVisible()
 
   const goingBack = sampleOpacity()
-  await page.getByRole("button", { name: "Back to Subjects" }).click()
+  await page.getByRole("link", { name: "Back to Subjects" }).click()
   expect(await lowest(goingBack)).toBeGreaterThan(0.9)
 })
 

@@ -46,7 +46,7 @@ for (const theme of ["light", "dark"]) {
 
       await page.goto("/papers")
       await expectReadable(page, page.getByRole("link", { name: "MITAoE PYQs" }))
-      await expectReadable(page, page.getByRole("button", { name: "Computer Networks" }))
+      await expectReadable(page, page.getByRole("link", { name: "Computer Networks" }))
       const letter = page.getByRole("button", { name: "Jump to subjects starting with letter A" })
       await letter.click()
       await expectReadable(page, letter)
