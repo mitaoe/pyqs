@@ -24,6 +24,13 @@ export default function SubjectSearchBox({ subjects }: SubjectSearchBoxProps) {
   const hasNoResults = searchQuery.trim() !== "" && suggestions.length === 0
 
   useEffect(() => {
+    const typedEarly = inputRef.current?.value
+    if (!typedEarly) return
+    setSearchQuery(typedEarly)
+    setShowSuggestions(true)
+  }, [])
+
+  useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
         suggestionsRef.current &&

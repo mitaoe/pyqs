@@ -4,7 +4,7 @@ import { useState, useLayoutEffect } from "react"
 import { ArrowUp } from "@phosphor-icons/react"
 import { scrollContainer } from "@/components/layout/scroll-container"
 import { markOpenedFromList } from "@/features/catalog/opened-from-list"
-import { ensureEntryId, readEntryValue, writeEntryValue } from "@/lib/history-entry"
+import { ensureEntryId, readEntryValue, showRestored, writeEntryValue } from "@/lib/history-entry"
 import SubjectAlphabetList, { AlphabetBar } from "./SubjectAlphabetList"
 import SubjectSearchBox from "./SubjectSearchBox"
 
@@ -32,6 +32,8 @@ export default function SubjectIndex({ subjects }: SubjectIndexProps) {
 
     container.addEventListener("scroll", handleScroll, { passive: true })
     if (lastPlace) container.scrollTop = lastPlace
+    else handleScroll()
+    showRestored()
     return () => container.removeEventListener("scroll", handleScroll)
   }, [])
 
