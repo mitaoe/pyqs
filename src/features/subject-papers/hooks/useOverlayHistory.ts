@@ -1,6 +1,7 @@
 "use client"
 
 import { useSyncExternalStore } from "react"
+import { wasOpenedFromList } from "@/lib/history-entry"
 
 export type Overlay = "filters" | "preview"
 
@@ -52,6 +53,17 @@ function closeOverlay(overlay: Overlay) {
 
 function showPreview(previewUrl: string) {
   writeEntry("replaceState", { ...currentEntry(), previewUrl })
+}
+
+export function goBackToList(): boolean {
+  const { pathname, search } = window.location
+  if (pathname === "/papers" && !search) return true
+  if (!wasOpenedFromList()) return false
+  if (!isGoingBack) {
+    isGoingBack = true
+    window.history.go(-(currentEntry().overlays.length + 1))
+  }
+  return true
 }
 
 export function useOverlayHistory() {

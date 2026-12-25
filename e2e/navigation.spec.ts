@@ -43,7 +43,7 @@ test("opening a subject from the list keeps the public URL and history", async (
   await expect(page).toHaveURL("/papers")
   await expect(page.getByRole("heading", { name: "Find Your Papers" })).toBeVisible()
 
-  await page.goBack()
+  await page.goForward()
   await expect(page).toHaveURL(SUBJECT_URL)
   await expect(paperCards(page).first()).toBeVisible()
 
