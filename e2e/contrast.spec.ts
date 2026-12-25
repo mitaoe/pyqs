@@ -50,6 +50,17 @@ for (const theme of ["light", "dark"]) {
       await expectReadable(page, page.getByRole("heading", { name: "A", exact: true }))
     })
 
+    test("text on the home and browse pages is readable", async ({ page }) => {
+      const expectLegible = (text: string) =>
+        expect.poll(() => page.getByText(text).evaluate(contrast)).toBeGreaterThanOrEqual(4.5)
+
+      await page.goto("/")
+      await expectLegible("Access previous year question papers")
+
+      await page.goto("/browse")
+      await expectLegible("This page is now hidden from regular navigation")
+    })
+
     test("buttons on a subject page are readable", async ({ page }) => {
       await openSubject(page)
       const visible = (name: string) =>

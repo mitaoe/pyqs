@@ -70,7 +70,7 @@ export default function BrowseContent() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="text-content/60">Loading directory structure...</div>
+        <div className="text-content/70">Loading directory structure...</div>
       </div>
     )
   }
@@ -85,7 +85,7 @@ export default function BrowseContent() {
 
   if (!currentNode) {
     return (
-      <div className="rounded-lg border border-accent bg-secondary p-8 text-center text-content/60">
+      <div className="rounded-lg border border-accent bg-secondary p-8 text-center text-content/70">
         Directory not found
       </div>
     )

@@ -30,7 +30,7 @@ export default function BatchDownloadDialog({
                   ? "Download Failed"
                   : "Batch Download"}
             </h3>
-            <p className="text-xs sm:text-sm text-content/60">
+            <p className="text-xs sm:text-sm text-content/70">
               {progress.totalPapers} papers selected
               {progress.failedCount ? ` • ${progress.failedCount} failed` : ""}
             </p>
