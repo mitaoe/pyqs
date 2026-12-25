@@ -12,6 +12,7 @@ import fs from "fs";
 import DirectoryModel from "@/models/Directory";
 import dotenv from "dotenv";
 import { parseCatalogYear } from "./year";
+import { isPdfPath } from "./pdf";
 
 dotenv.config();
 
@@ -147,7 +148,7 @@ function parseDirectoryListing(
                 isDirectory: true,
                 path: new URL(href, currentPath).href,
             });
-        } else if (href.endsWith(".pdf")) {
+        } else if (isPdfPath(href)) {
             items.push({
                 name,
                 isDirectory: false,
@@ -436,7 +437,7 @@ async function crawlDirectory(structure: DirectoryNode, url: string) {
     const items = await fetchDirectory(url);
 
     for (const item of items) {
-        if (item.path.endsWith(".pdf")) {
+        if (isPdfPath(item.path)) {
             const metadata = extractMetadata(item.path, item.name);
             await addToStructure(structure, {
                 ...metadata,
