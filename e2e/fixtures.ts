@@ -58,6 +58,10 @@ export { expect }
 export const paperCards = (page: Page) => page.locator("[data-paper-file]")
 
 export async function openSubject(page: Page, url = SUBJECT_URL) {
+  const storageCheck = page.waitForResponse((response) => response.request().method() === "HEAD")
   await page.goto(url)
+  if (!(await storageCheck).ok()) {
+    await expect(page.getByText("Paper Storage Is Currently Unreachable")).toBeVisible()
+  }
   await expect(paperCards(page).first()).toBeVisible()
 }
