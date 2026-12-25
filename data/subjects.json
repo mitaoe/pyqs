@@ -77,9 +77,6 @@
   "APPLIED_MATHEMATICS": {
     "standard": "Applied Mathematics"
   },
-  "APPLIED_DIGITAL_CIRCUTS": {
-    "standard": "Applied Digital Circuts"
-  },
   "STATISTICS_AND_INTEGRAL_CALCULUS": {
     "standard": "Statistics and Integral Calculus"
   },
@@ -275,6 +272,9 @@
   "DESIGN_OF_STEEL_STRUCTURES": {
     "standard": "Design of Steel Structures"
   },
+  "DESIGN_OF_STRUCTURES": {
+    "standard": "Design of Structures"
+  },
   "OPERATION_RESEARCH_TECHNIQUES": {
     "standard": "Operation Research Techniques"
   },
@@ -292,6 +292,9 @@
   },
   "CYBER_SECURITY_ESSENTIALS": {
     "standard": "Cyber Security Essentials"
+  },
+  "INTRODUCTION_TO_SECURITY_OF_CYBER_PHYSICAL_SYSTEMS": {
+    "standard": "Introduction to Security of Cyber Physical Systems"
   },
   "DESIGN_AND_ANALYSIS_OF_ALGORITHMS": {
     "standard": "Design and Analysis of Algorithms"
@@ -343,9 +346,6 @@
   },
   "ENVIRONMENT_ENGINEERING": {
     "standard": "Environment Engineering"
-  },
-  "PDCI": {
-    "standard": "PDCI"
   },
   "PLANT_DESIGN_AND_PIPING": {
     "standard": "Plant Design and Piping"
@@ -526,9 +526,6 @@
   },
   "ANALOG_COMMUNICATION": {
     "standard": "Analog Communication"
-  },
-  "LPSOC": {
-    "standard": "LPSOC"
   },
   "AUTOMOBILE_SYSTEM_DESIGN": {
     "standard": "Automobile System Design"
