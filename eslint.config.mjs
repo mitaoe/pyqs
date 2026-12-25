@@ -14,10 +14,15 @@ const featureImports = {
   "subject-papers": ["catalog", "downloads", "pdf-viewer", "server-status"],
 }
 
-function restrictImports(files, group, message) {
+const fileNameReaders = {
+  group: ["@/features/catalog/paper-details", "@/features/catalog/same-name-labels"],
+  message: "Only the catalog reads meaning from a file name; use getSubjectPapers.",
+}
+
+function restrictImports(files, group, message, extra = []) {
   return {
     files,
-    rules: { "no-restricted-imports": ["error", { patterns: [{ group, message }] }] },
+    rules: { "no-restricted-imports": ["error", { patterns: [{ group, message }, ...extra] }] },
   }
 }
 
@@ -31,6 +36,7 @@ const importDirection = [
         ...[feature, ...allowed].map((name) => `!@/features/${name}/**`),
       ],
       `${feature} may import these features only: ${allowed.join(", ") || "none"}.`,
+      feature === "catalog" ? [] : [fileNameReaders],
     ),
   ),
   restrictImports(
@@ -38,6 +44,10 @@ const importDirection = [
     ["@/app/**", "@/features/**"],
     "Shared code must not import a feature or a route.",
   ),
+  {
+    files: ["src/app/**"],
+    rules: { "no-restricted-imports": ["error", { patterns: [fileNameReaders] }] },
+  },
   restrictImports(
     ["src/components/layout/**"],
     ["@/app/**", "@/features/*/**", "!@/features/settings/**"],
