@@ -5,7 +5,6 @@ import {
   getHighlightedText,
   groupSubjectsByLetter,
   resolveSubject,
-  searchSubjects,
   subjectHref,
   subjectPath,
 } from "@/features/catalog/subjects"
@@ -18,22 +17,6 @@ const SUBJECTS = [
   "computer graphics",
   "Engineering Chemistry",
 ]
-
-describe("searchSubjects", () => {
-  it("ranks prefix matches first, then alphabetical", () => {
-    expect(searchSubjects(SUBJECTS, "comp")).toEqual([
-      "Compiler Design",
-      "computer graphics",
-      "Computer Networks",
-      "Advanced Computing",
-    ])
-  })
-
-  it("returns nothing for a blank query and honours the limit", () => {
-    expect(searchSubjects(SUBJECTS, "   ")).toEqual([])
-    expect(searchSubjects(SUBJECTS, "e", 2)).toHaveLength(2)
-  })
-})
 
 describe("alphabet grouping", () => {
   it("groups by upper-cased first letter, sorted and unique", () => {

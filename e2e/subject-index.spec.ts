@@ -29,6 +29,30 @@ test("search suggests subjects and opens one with the keyboard", async ({ page }
   await expect(paperCards(page).first()).toBeVisible()
 })
 
+test("Enter opens the first suggestion", async ({ page }) => {
+  const search = page.getByRole("textbox", { name: "Search for subjects" })
+  await search.fill("networks")
+  await expect(page.getByRole("listitem")).toHaveText(["Computer Networks"])
+
+  await search.press("Enter")
+  await expect(page).toHaveURL(SUBJECT_URL)
+})
+
+test("search says when no subject matches", async ({ page }) => {
+  const search = page.getByRole("textbox", { name: "Search for subjects" })
+  const status = page.getByRole("status")
+  await expect(status).toBeEmpty()
+
+  await search.fill("biology")
+  await expect(status).toHaveText("No subjects found")
+  await expect(page.getByRole("listitem")).toHaveCount(0)
+  await search.press("Enter")
+  await expect(page).toHaveURL("/papers")
+
+  await page.getByRole("heading", { name: "Find Your Papers" }).click()
+  await expect(status).toBeEmpty()
+})
+
 test("clearing the search hides suggestions", async ({ page }) => {
   const search = page.getByRole("textbox", { name: "Search for subjects" })
   await search.fill("comp")
