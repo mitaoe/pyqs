@@ -14,10 +14,9 @@ interface PapersToolbarProps {
   paperCount: number
   totalCount: number
   filtersState: PaperFiltersState
-  selection: PaperSelectionState
-  viewMode: ViewMode
-  onViewModeChange: (mode: ViewMode) => void
-  onToggleViewMode: () => void
+  selection?: PaperSelectionState
+  viewMode?: ViewMode
+  onViewModeChange?: (mode: ViewMode) => void
 }
 
 export default function PapersToolbar({
@@ -28,43 +27,53 @@ export default function PapersToolbar({
   selection,
   viewMode,
   onViewModeChange,
-  onToggleViewMode,
 }: PapersToolbarProps) {
-  const { isSelectMode, selectedCount, allSelected, toggleSelectMode, toggleAll } = selection
-
   return (
     <div className="sticky top-0 z-20 bg-primary/80 backdrop-blur-md px-4 sm:px-5 py-3 sm:py-4 rounded-xl flex flex-col mb-6 sm:mb-8 shadow-xs border border-accent/50">
-      <div className="flex items-center justify-between mb-2 sm:mb-3">
-        <div className="flex items-center gap-3 sm:gap-4 max-w-[80%] sm:max-w-[60%]">
+      <div className="grid grid-cols-[1fr_auto] sm:grid-cols-[60%_1fr] items-center gap-y-2 sm:gap-y-3">
+        <div className="col-span-2 sm:col-span-1 max-w-[80%] sm:max-w-full flex items-center gap-3 sm:gap-4">
           <BackToSubjectsButton />
           <h2 className="text-lg sm:text-2xl font-bold text-content max-sm:wrap-anywhere sm:truncate">
             {subject}
           </h2>
 
-          {isSelectMode && selectedCount > 0 && (
-            <span className="ml-2 text-xs bg-blue-600 text-white font-medium rounded-full px-2.5 py-1 shadow-xs">
-              {selectedCount}
+          {selection?.isSelectMode && selection.selectedCount > 0 && (
+            <span className="ml-2 text-xs bg-fill text-white font-medium rounded-full px-2.5 py-1 shadow-xs">
+              {selection.selectedCount}
             </span>
           )}
         </div>
-        <div className="hidden sm:flex items-center gap-2 sm:gap-3 relative">
-          <SelectModeControl
-            isSelectMode={isSelectMode}
-            onToggle={toggleSelectMode}
-            buttonClassName="p-2 sm:p-2.5"
-          />
-          <FilterControl filtersState={filtersState} buttonClassName="p-2 sm:p-2.5" />
-        </div>
-      </div>
 
-      <div className="flex items-center justify-between">
-        <div className="flex items-center">
-          {isSelectMode ? (
+        <div className="col-start-2 row-start-2 sm:row-start-1 justify-self-end flex items-center gap-2 sm:gap-3 relative">
+          {selection && (
+            <SelectModeControl
+              isSelectMode={selection.isSelectMode}
+              onToggle={selection.toggleSelectMode}
+            />
+          )}
+          <FilterControl filtersState={filtersState} />
+          {viewMode && (
             <button
-              onClick={toggleAll}
+              onClick={() => onViewModeChange?.(viewMode === "grid" ? "list" : "grid")}
+              className="sm:hidden p-2 rounded-lg bg-secondary text-content/80 transition-colors hover:text-brand"
+              aria-label="Toggle view mode"
+            >
+              {viewMode === "grid" ? (
+                <List size={16} weight="bold" />
+              ) : (
+                <GridFour size={16} weight="bold" />
+              )}
+            </button>
+          )}
+        </div>
+
+        <div className="col-start-1 row-start-2 flex items-center">
+          {selection?.isSelectMode ? (
+            <button
+              onClick={selection.toggleAll}
               className="text-sm text-content/80 hover:text-brand flex items-center gap-1.5 py-1"
             >
-              {allSelected ? (
+              {selection.allSelected ? (
                 <>
                   <Square size={15} weight="bold" />
                   <span>Deselect All</span>
@@ -84,50 +93,33 @@ export default function PapersToolbar({
           )}
         </div>
 
-        <div className="flex sm:hidden items-center gap-2 relative">
-          <SelectModeControl
-            isSelectMode={isSelectMode}
-            onToggle={toggleSelectMode}
-            buttonClassName="p-2"
-          />
-          <FilterControl filtersState={filtersState} buttonClassName="p-2" />
-
-          <button
-            onClick={onToggleViewMode}
-            className="p-2 rounded-lg bg-secondary text-content/80 transition-colors hover:text-brand"
-            aria-label="Toggle view mode"
-          >
-            {viewMode === "grid" ? (
-              <List size={16} weight="bold" />
-            ) : (
-              <GridFour size={16} weight="bold" />
-            )}
-          </button>
-        </div>
-
-        <div className="hidden md:flex items-center p-1 bg-secondary rounded-lg space-x-1">
-          <button
-            onClick={() => onViewModeChange("grid")}
-            className={`p-1.5 rounded-md transition-colors ${
-              viewMode === "grid" ? "bg-blue-600 text-white" : "text-content/80 hover:text-brand"
-            }`}
-            aria-label="Grid view"
-          >
-            <GridFour size={18} weight={viewMode === "grid" ? "fill" : "regular"} />
-          </button>
-          <button
-            onClick={() => onViewModeChange("list")}
-            className={`p-1.5 rounded-md transition-colors ${
-              viewMode === "list" ? "bg-blue-600 text-white" : "text-content/80 hover:text-brand"
-            }`}
-            aria-label="List view"
-          >
-            <List size={18} weight={viewMode === "list" ? "fill" : "regular"} />
-          </button>
-        </div>
+        {viewMode && (
+          <div className="hidden sm:flex col-start-2 row-start-2 justify-self-end items-center p-1 bg-secondary rounded-lg space-x-1">
+            <button
+              onClick={() => onViewModeChange?.("grid")}
+              className={`p-1.5 rounded-md transition-colors ${
+                viewMode === "grid" ? "bg-fill text-white" : "text-content/80 hover:text-brand"
+              }`}
+              aria-label="Grid view"
+            >
+              <GridFour size={18} weight={viewMode === "grid" ? "fill" : "regular"} />
+            </button>
+            <button
+              onClick={() => onViewModeChange?.("list")}
+              className={`p-1.5 rounded-md transition-colors ${
+                viewMode === "list" ? "bg-fill text-white" : "text-content/80 hover:text-brand"
+              }`}
+              aria-label="List view"
+            >
+              <List size={18} weight={viewMode === "list" ? "fill" : "regular"} />
+            </button>
+          </div>
+        )}
       </div>
 
-      {filtersState.isAnyFilterActive && <ActiveFilters filtersState={filtersState} />}
+      {filtersState.isAnyFilterActive && (
+        <ActiveFilters filtersState={filtersState} canClear={paperCount > 0} />
+      )}
     </div>
   )
 }

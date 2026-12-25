@@ -55,6 +55,39 @@ test("view mode switches between grid and list", async ({ page, isMobile }) => {
   await expect(grid).toBeVisible()
 })
 
+test("small tablets can switch views and keep the choice", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the test sets its own widths")
+  const grid = page.locator("[data-papers-list].grid")
+
+  await page.setViewportSize({ width: 700, height: 800 })
+  await expect(grid).toBeVisible()
+  await page.getByRole("button", { name: "List view" }).click()
+  await expect(grid).toHaveCount(0)
+  const row = paperCards(page).first()
+  const rightEdge = async (locator: typeof row) => {
+    const box = (await locator.boundingBox())!
+    return box.x + box.width
+  }
+  await expect
+    .poll(
+      async () =>
+        (await rightEdge(row.getByRole("button", { name: "Download" }))) - (await rightEdge(row)),
+    )
+    .toBeLessThan(0)
+
+  const title = row.getByRole("heading")
+  expect((await title.boundingBox())!.height).toBeGreaterThan(40)
+  const preview = (await row.getByRole("button", { name: "Preview" }).boundingBox())!
+  expect(preview.x - (await rightEdge(title))).toBeGreaterThanOrEqual(12)
+
+  await page.setViewportSize({ width: 360, height: 700 })
+  await page.getByRole("button", { name: "Toggle view mode" }).click()
+  await expect(grid).toBeVisible()
+  await page.setViewportSize({ width: 700, height: 360 })
+  await expect(page.getByRole("button", { name: "Grid view" })).toBeVisible()
+  await expect(grid).toBeVisible()
+})
+
 test("phones get the list view", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phone layout only")
   await expect(page.locator("[data-papers-list].grid")).toHaveCount(0)

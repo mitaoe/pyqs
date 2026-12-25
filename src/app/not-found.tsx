@@ -5,6 +5,7 @@ import { House } from "@phosphor-icons/react"
 import { motion } from "motion/react"
 import Layout from "@/components/layout/Layout"
 import LottieAnimation from "@/components/animations/LottieAnimation"
+import { buttonLook } from "@/components/button"
 import FadeIn from "@/components/animations/FadeIn"
 
 export default function NotFound() {
@@ -43,7 +44,7 @@ export default function NotFound() {
               damping: 17,
             }}
           >
-            <Link href="/" className={`${buttonClasses} bg-blue-600 text-white hover:bg-blue-700`}>
+            <Link href="/" className={`${buttonClasses} ${buttonLook.filled}`}>
               <House weight="bold" className="mr-2" size={20} />
               <span>Go Home</span>
             </Link>

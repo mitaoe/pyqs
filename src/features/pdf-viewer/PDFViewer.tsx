@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   ArrowRight,
 } from "@phosphor-icons/react"
+import { buttonLook } from "@/components/button"
 import PaperChips from "@/components/PaperChips"
 import type { PaperRow, PaperSummary } from "@/features/catalog/types"
 import { downloadFile } from "@/features/downloads/download-file"
@@ -184,7 +185,7 @@ export default function PDFViewer({
               onClick={handleDownload}
               disabled={downloading}
               aria-label={downloading ? "Downloading paper" : "Download paper"}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-medium transition-all duration-200 hover:bg-blue-700 hover:shadow-md focus:outline-hidden focus:ring-2 focus:ring-brand/50 disabled:opacity-50 disabled:cursor-not-allowed"
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 hover:shadow-md ${buttonLook.filled}`}
             >
               {downloading ? (
                 <SpinnerGap size={16} className="animate-spin" />
@@ -201,7 +202,7 @@ export default function PDFViewer({
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Open paper in a new tab"
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-accent/20 text-content rounded-lg text-sm font-medium transition-all duration-200 hover:bg-accent/30 hover:shadow-md focus:outline-hidden focus:ring-2 focus:ring-accent/50"
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 hover:shadow-md ${buttonLook.quiet}`}
             >
               <ArrowSquareOut size={16} weight="bold" />
               <span className="hidden sm:inline">New Tab</span>
@@ -243,7 +244,7 @@ export default function PDFViewer({
               <div className="flex items-center gap-2">
                 <button
                   onClick={preview.retry}
-                  className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-medium transition-all duration-200 hover:bg-blue-700 focus:outline-hidden focus:ring-2 focus:ring-brand/50"
+                  className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${buttonLook.filled}`}
                 >
                   Try again
                 </button>
@@ -251,7 +252,7 @@ export default function PDFViewer({
                   href={paper.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-1.5 bg-accent/20 text-content rounded-lg text-sm font-medium transition-all duration-200 hover:bg-accent/30 focus:outline-hidden focus:ring-2 focus:ring-accent/50"
+                  className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${buttonLook.quiet}`}
                 >
                   Open in new tab
                 </a>

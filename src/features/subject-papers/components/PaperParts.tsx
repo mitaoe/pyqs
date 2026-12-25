@@ -1,4 +1,5 @@
 import { CheckSquare, Download, Eye, Square } from "@phosphor-icons/react"
+import { buttonLook } from "@/components/button"
 import type { DescribedPaper } from "@/features/catalog/types"
 import type { PaperCollectionProps } from "./paper-collection"
 
@@ -30,7 +31,7 @@ export function SelectionBox({ selected, className }: { selected: boolean; class
   return (
     <div
       className={`w-5 h-5 rounded-sm flex items-center justify-center transition-colors duration-200 ${
-        selected ? "bg-blue-600 text-white" : "bg-primary/40 text-content/80"
+        selected ? "bg-fill text-white" : "bg-primary/40 text-content/80"
       } ${className ?? ""}`}
     >
       {selected ? <CheckSquare size={14} weight="fill" /> : <Square size={14} weight="regular" />}
@@ -49,6 +50,8 @@ export function PaperActions({ paper, collection, layout }: PaperActionsProps) {
   const isCard = layout === "card"
   const size = isCard ? "flex-1 justify-center" : ""
   const labelClassName = isCard ? undefined : "hidden sm:inline"
+  const shape =
+    "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200"
 
   return (
     <div className={isCard ? "mt-auto flex gap-2" : "flex gap-2 shrink-0"}>
@@ -59,7 +62,7 @@ export function PaperActions({ paper, collection, layout }: PaperActionsProps) {
         }}
         disabled={isServerDown}
         aria-label="Preview"
-        className={`${size} flex items-center gap-2 bg-accent/20 text-content rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200 hover:bg-accent/30 focus:outline-hidden focus:ring-2 focus:ring-accent/50 disabled:opacity-50 disabled:cursor-not-allowed`}
+        className={`${size} ${shape} ${buttonLook.quiet}`}
       >
         <Eye size={16} weight="duotone" />
         <span className={labelClassName}>Preview</span>
@@ -71,7 +74,7 @@ export function PaperActions({ paper, collection, layout }: PaperActionsProps) {
         }}
         disabled={isDownloading(paper) || isServerDown}
         aria-label="Download"
-        className={`${size} flex items-center gap-2 bg-blue-600 text-white rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200 hover:bg-blue-700 focus:outline-hidden focus:ring-2 focus:ring-brand/50 disabled:opacity-50 disabled:cursor-not-allowed`}
+        className={`${size} ${shape} ${buttonLook.filled}`}
       >
         <Download
           size={16}

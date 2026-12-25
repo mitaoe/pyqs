@@ -2,22 +2,22 @@
 
 import { Funnel, X } from "@phosphor-icons/react"
 import type { PaperFiltersState } from "../hooks/usePaperFilters"
+import ClearFiltersButton from "./ClearFiltersButton"
 
 interface FilterControlProps {
   filtersState: PaperFiltersState
-  buttonClassName: string
 }
 
-export default function FilterControl({ filtersState, buttonClassName }: FilterControlProps) {
+export default function FilterControl({ filtersState }: FilterControlProps) {
   const { isAnyFilterActive, showFilters, toggleShowFilters } = filtersState
 
   return (
     <div className="relative" data-filter-control>
       <button
         onClick={toggleShowFilters}
-        className={`${buttonClassName} rounded-lg transition-colors ${
+        className={`p-2 sm:p-2.5 rounded-lg transition-colors ${
           isAnyFilterActive || showFilters
-            ? "bg-blue-600 text-white"
+            ? "bg-fill text-white"
             : "bg-secondary text-content/80 hover:text-brand"
         }`}
         aria-label="Show filters"
@@ -56,7 +56,7 @@ function FilterDropdown({ filtersState }: { filtersState: PaperFiltersState }) {
               aria-pressed={filters.years.includes(year)}
               className={`px-2 py-1 text-xs rounded-md ${
                 filters.years.includes(year)
-                  ? "bg-blue-600 text-white"
+                  ? "bg-fill text-white"
                   : "bg-secondary hover:bg-brand/10 hover:text-brand"
               }`}
             >
@@ -76,7 +76,7 @@ function FilterDropdown({ filtersState }: { filtersState: PaperFiltersState }) {
               aria-pressed={filters.examTypes.includes(examType)}
               className={`px-2 py-1 text-xs rounded-md ${
                 filters.examTypes.includes(examType)
-                  ? "bg-blue-600 text-white"
+                  ? "bg-fill text-white"
                   : "bg-secondary hover:bg-brand/10 hover:text-brand"
               }`}
             >
@@ -86,14 +86,7 @@ function FilterDropdown({ filtersState }: { filtersState: PaperFiltersState }) {
         </div>
       </div>
 
-      {isAnyFilterActive && (
-        <button
-          onClick={clearFilters}
-          className="w-full text-xs bg-secondary hover:bg-brand/10 hover:text-brand py-1.5 rounded-md transition-colors"
-        >
-          Clear All Filters
-        </button>
-      )}
+      {isAnyFilterActive && <ClearFiltersButton onClick={clearFilters} className="w-full" />}
     </div>
   )
 }

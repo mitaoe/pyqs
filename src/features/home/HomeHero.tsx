@@ -4,6 +4,7 @@ import Link from "next/link"
 import { motion } from "motion/react"
 import { MagnifyingGlass } from "@phosphor-icons/react"
 import FadeIn from "@/components/animations/FadeIn"
+import { buttonLook } from "@/components/button"
 
 export default function HomeHero() {
   return (
@@ -32,7 +33,7 @@ export default function HomeHero() {
           >
             <Link
               href="/papers"
-              className="flex h-14 w-[250px] items-center justify-center overflow-hidden rounded-full px-4 text-sm font-medium text-primary shadow-glow relative group bg-blue-600 dark:bg-blue-600/70 text-white transition-all duration-300 hover:bg-blue-700 dark:hover:bg-blue-500/80"
+              className={`flex h-14 w-[250px] items-center justify-center overflow-hidden rounded-full px-4 text-sm font-medium shadow-glow relative group transition-all duration-300 ${buttonLook.filled}`}
             >
               <MagnifyingGlass weight="bold" className="mr-3" size={24} />
               <span className="whitespace-nowrap">Search Papers</span>

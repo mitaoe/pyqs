@@ -18,7 +18,7 @@ export default function PaperList(props: PaperCollectionProps) {
         >
           <div
             data-paper-file={paper.fileName}
-            className={`flex items-center justify-between bg-secondary border-2 rounded-xl p-3 sm:p-4 transition-all duration-300 hover:shadow-md ${
+            className={`flex items-center justify-between sm:gap-4 bg-secondary border-2 rounded-xl p-3 sm:p-4 transition-all duration-300 hover:shadow-md ${
               isSelected(paper.url)
                 ? "border-brand shadow-xs/100 shadow-brand/20 hover:shadow-initial"
                 : "border-accent/30 hover:border-accent/50"
@@ -30,11 +30,11 @@ export default function PaperList(props: PaperCollectionProps) {
             {...selectableCardProps(paper, props)}
             onContextMenu={(e) => e.preventDefault()}
           >
-            <div className="flex items-center gap-3 sm:gap-4 max-w-[70%]">
+            <div className="flex items-center gap-3 sm:gap-4 max-w-[70%] min-w-0">
               {isSelectMode ? (
                 <SelectionBox selected={isSelected(paper.url)} className="shrink-0" />
               ) : (
-                <div className="hidden sm:flex h-10 w-10 items-center justify-center rounded-lg bg-primary/60 shrink-0">
+                <div className="hidden lg:flex h-10 w-10 items-center justify-center rounded-lg bg-primary/60 shrink-0">
                   <FileText size={20} weight="duotone" className="text-content/80" />
                 </div>
               )}
@@ -47,7 +47,11 @@ export default function PaperList(props: PaperCollectionProps) {
                     className="px-2 py-0.5"
                   />
                 </div>
-                <PaperTitle paper={paper} className="sm:truncate" noteClassName="mt-0.5" />
+                <PaperTitle
+                  paper={paper}
+                  className="sm:max-lg:line-clamp-2 sm:max-lg:wrap-anywhere lg:truncate"
+                  noteClassName="mt-0.5"
+                />
               </div>
             </div>
             {!isSelectMode && <PaperActions paper={paper} collection={props} layout="row" />}

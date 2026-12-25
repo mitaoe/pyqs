@@ -1,6 +1,7 @@
 "use client"
 
 import { Download, FileZip } from "@phosphor-icons/react"
+import { buttonLook } from "@/components/button"
 import { MAX_BATCH_PAPERS } from "@/features/downloads/batch-download"
 
 interface BatchDownloadButtonProps {
@@ -19,7 +20,7 @@ export default function BatchDownloadButton({
       <button
         onClick={onClick}
         disabled={disabled}
-        className="bg-blue-600 text-white px-4 py-3 sm:px-6 sm:py-3.5 rounded-xl whitespace-nowrap shadow-xl backdrop-blur-xs transition-colors duration-200 hover:bg-blue-700 focus:outline-hidden focus:ring-2 focus:ring-brand/50 flex items-center gap-2 border border-brand/30 disabled:opacity-50 disabled:cursor-not-allowed"
+        className={`px-4 py-3 sm:px-6 sm:py-3.5 rounded-xl whitespace-nowrap shadow-xl backdrop-blur-xs transition-colors duration-200 flex items-center gap-2 border border-brand/30 ${buttonLook.filled}`}
       >
         {selectedCount === 1 ? (
           <Download size={20} weight="duotone" />
