@@ -29,7 +29,7 @@ src/
     server-status/     paper storage health check and banner
     settings/          theme, cursor, clear cache
     home/              landing hero
-    directory-browser/ /browse (developer only, depends on the college server)
+    directory-browser/ /browse (developer only, shows the tree `pnpm crawl` stores in MongoDB)
   components/          UI shared across features: layout, animations
   lib/                 framework-free helpers: fetch timeout, storage, MongoDB connection
   config/              site constants and PDF URLs

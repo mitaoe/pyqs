@@ -1,7 +1,23 @@
+import fs from "fs"
+import path from "path"
+
 export interface ListingItem {
   name: string
   isDirectory: boolean
   path: string
+}
+
+export function loadUnlistableKeys(): string[] {
+  const file = path.join(process.cwd(), "data", "unlistable-papers.json")
+  if (!fs.existsSync(file)) {
+    return []
+  }
+
+  const keys: unknown = JSON.parse(fs.readFileSync(file, "utf8"))
+  if (!Array.isArray(keys) || !keys.every((key) => typeof key === "string")) {
+    throw new Error(`${file} must be an array of strings`)
+  }
+  return keys
 }
 
 function decodedUrl(url: string): { origin: string; path: string } | null {

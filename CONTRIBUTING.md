@@ -87,12 +87,14 @@ CI runs all of them on every pull request, and each one is a required check:
 pnpm pyq-gen                   # crawl the college server and write the catalog to MongoDB
 pnpm pyq-gen --test --verbose  # crawl only a test directory, with detailed logs; never writes to MongoDB
 pnpm pyq-gen --interactive     # review each subject match as it is classified
-pnpm crawl                     # directory data for /browse (add --debug for logs)
+pnpm crawl                     # write the directory tree for /browse to MongoDB
 ```
 
 The college server answers HTTP 400 when asked to list a folder named `E&TC`, although the files inside open by their exact path. For those folders `pnpm pyq-gen` reads the saved keys in `data/unlistable-papers.json` instead, and logs `Listing refused (400), using N keys`. The keys are only used for a folder the server refuses to list; if the server lists it again, they are ignored and the run reports them as not needed so you can remove them. A refused folder with no saved keys is reported at the end of the run and stops the catalog from being saved.
 
 The new catalog replaces the old one in a single write, so the site always reads one or the other. If any folder could not be listed, no papers were found or the save fails, `pnpm pyq-gen` prints the reason, exits with an error and leaves the old catalog in place.
+
+`pnpm crawl` follows the same rules: it uses the saved keys for a refused folder, and if any folder could not be listed or no files were found, it exits with an error and leaves the old tree in place.
 
 New subjects appear on the site at the next deploy, or within a day through revalidation.
 

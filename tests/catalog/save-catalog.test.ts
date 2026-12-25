@@ -2,8 +2,14 @@ import mongoose from "mongoose"
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
 import { createMongoSource } from "@/features/catalog/server/mongo-source"
 import type { CatalogSnapshot } from "@/features/catalog/types"
+import Directory from "@/models/Directory"
 import PYQ from "@/models/Paper"
-import { assertCompleteCrawl, isDirectoryListing, replaceCatalog } from "@/scripts/save-catalog"
+import {
+  assertCompleteCrawl,
+  isDirectoryListing,
+  replaceCatalog,
+  replaceDirectory,
+} from "@/scripts/save-catalog"
 import fixture from "../fixtures/catalog.json"
 
 const MONGODB_TEST_URI = process.env.MONGODB_TEST_URI
@@ -37,6 +43,12 @@ describe("assertCompleteCrawl", () => {
 
   it("fails when no papers were found", () => {
     expect(() => assertCompleteCrawl(0, new Set())).toThrow("found no papers")
+  })
+
+  it("names what was not saved", () => {
+    expect(() => assertCompleteCrawl(0, new Set(), "directory tree")).toThrow(
+      "The directory tree was not saved",
+    )
   })
 })
 
@@ -116,5 +128,49 @@ describe.skipIf(!MONGODB_TEST_URI)("replaceCatalog", () => {
 
     expect([...paperCounts]).toEqual([papers.length])
     expect(await mongo.readSubjectNames()).toEqual(["Version 20"])
+  })
+})
+
+describe.skipIf(!MONGODB_TEST_URI)("replaceDirectory", () => {
+  function tree(folder: string) {
+    const meta = { years: [], branches: [], examTypes: [], semesters: [] }
+    return {
+      structure: { name: "root", children: { [folder]: { name: folder, children: {} } } },
+      meta,
+      stats: { totalFiles: 1, totalDirectories: 1 },
+      lastUpdated: new Date(),
+    }
+  }
+
+  async function storedFolders() {
+    const docs = await Directory.find().lean<ReturnType<typeof tree>[]>()
+    return docs.map((doc) => Object.keys(doc.structure.children))
+  }
+
+  beforeAll(async () => {
+    const uri = new URL(MONGODB_TEST_URI!)
+    uri.pathname = "/pyqs-directory-test"
+    await mongoose.connect(uri.href)
+  })
+
+  beforeEach(async () => {
+    await Directory.deleteMany({})
+  })
+
+  afterAll(() => mongoose.disconnect())
+
+  it("leaves one document after replacing a tree", async () => {
+    await replaceDirectory(tree("Old"))
+    await replaceDirectory(tree("New"))
+
+    expect(await storedFolders()).toEqual([["New"]])
+  })
+
+  it("keeps the old tree when the new one is over MongoDB's 16 MB limit", async () => {
+    await replaceDirectory(tree("Old"))
+
+    await expect(replaceDirectory(tree("x".repeat(9 * 1024 * 1024)))).rejects.toThrow()
+
+    expect(await storedFolders()).toEqual([["Old"]])
   })
 })
