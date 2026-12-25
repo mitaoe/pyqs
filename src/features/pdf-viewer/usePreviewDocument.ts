@@ -2,11 +2,10 @@ import { useEffect, useRef, useState } from "react"
 import { loadPdf } from "@/features/downloads/load-pdf"
 import { getCacheManager } from "@/features/downloads/pdf-cache/manager"
 import type { PaperSummary } from "@/features/catalog/types"
+import { refreshViewerFiles } from "./viewer-files"
 
 const STALL_TIMEOUT_MS = 20000
 const VIEWER_TIMEOUT_MS = 60000
-
-export const VIEWER_URL = `/pdfjs/${process.env.NEXT_PUBLIC_PDFJS_VERSION}/web/viewer.html?file=`
 
 interface PdfViewerApp {
   initializedPromise: Promise<void>
@@ -27,6 +26,8 @@ interface PreviewState {
   viewer?: PdfViewerWindow
   opened?: boolean
   failed?: boolean
+  viewerFailed?: boolean
+  refreshing?: boolean
 }
 
 function openInViewer(
@@ -53,7 +54,7 @@ export function usePreviewDocument(paper: PaperSummary, onFailure?: () => void) 
   const [state, setState] = useState<PreviewState>({ key })
   if (state.key !== key) setState({ key })
   const current: PreviewState = state.key === key ? state : { key }
-  const { file, received, total, viewer, opened, failed } = current
+  const { file, received, total, viewer, opened, failed, viewerFailed, refreshing } = current
   const abortRef = useRef<AbortController>(null)
   const paperRef = useRef(paper)
 
@@ -101,6 +102,7 @@ export function usePreviewDocument(paper: PaperSummary, onFailure?: () => void) 
 
     return () => {
       controller.abort()
+      abortRef.current = null
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
   }, [key, onFailure])
@@ -111,7 +113,7 @@ export function usePreviewDocument(paper: PaperSummary, onFailure?: () => void) 
     const timer = setTimeout(
       () => {
         abortRef.current?.abort()
-        update(key, { failed: true })
+        update(key, { failed: true, viewerFailed: Boolean(file) })
         onFailure?.()
       },
       file ? VIEWER_TIMEOUT_MS : STALL_TIMEOUT_MS,
@@ -143,7 +145,8 @@ export function usePreviewDocument(paper: PaperSummary, onFailure?: () => void) 
           await file.saved
           await getCacheManager().removePdf(url)
         }
-        if (!cancelled) update(key, { failed: true })
+        const viewerFailed = error.message.includes("fake worker")
+        if (!cancelled) update(key, { failed: true, viewerFailed })
       },
     )
 
@@ -157,14 +160,22 @@ export function usePreviewDocument(paper: PaperSummary, onFailure?: () => void) 
     file,
     received,
     total,
-    failed: !!failed,
-    isLoading: !opened && !failed,
+    failed: !!failed && !refreshing,
+    isLoading: refreshing || (!opened && !failed),
     onViewerLoad: (frame: HTMLIFrameElement) => {
       const loaded = frame.contentWindow as PdfViewerWindow | null
       if (loaded?.PDFViewerApplication) return update(key, { viewer: loaded })
       abortRef.current?.abort()
-      update(key, { failed: true })
+      update(key, { failed: true, viewerFailed: true })
     },
-    retry: () => setRetry({ url: paper.url, attempt: attempt + 1 }),
+    retry: async () => {
+      if (viewerFailed) {
+        const preview = abortRef.current
+        update(key, { refreshing: true })
+        await refreshViewerFiles()
+        if (abortRef.current !== preview) return
+      }
+      setRetry({ url: paper.url, attempt: attempt + 1 })
+    },
   }
 }
