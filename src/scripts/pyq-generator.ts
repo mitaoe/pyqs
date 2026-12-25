@@ -452,6 +452,12 @@ async function extractSubject(
     verbose = false
 ): Promise<{ subject: string; standardSubject: string }> {
     try {
+        const fileSubject = subjectManager.getSubjectForFile(filePath);
+        if (fileSubject) {
+            processedFilesCount++;
+            return fileSubject;
+        }
+
         const fullNamePart = path
             .basename(fileName, path.extname(fileName))
             .replace(/[_\-\.]/g, " ")
