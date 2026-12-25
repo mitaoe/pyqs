@@ -4,7 +4,7 @@ import { useRef, useState } from "react"
 import { toast } from "sonner"
 import type { PaperFilters } from "@/features/catalog/papers"
 import type { PaperSummary } from "@/features/catalog/types"
-import { batchDownloadPapers } from "@/features/downloads/batch-download"
+import { batchDownloadPapers, MAX_BATCH_PAPERS } from "@/features/downloads/batch-download"
 import { downloadFile } from "@/features/downloads/download-file"
 import type { BatchDownloadProgress } from "@/features/downloads/types"
 import { useServerStatus } from "@/features/server-status/ServerStatusProvider"
@@ -15,7 +15,7 @@ const CLOSE_AFTER_ERROR_MS = 3000
 export function useBatchDownload(
   selectedPapers: PaperSummary[],
   filters: PaperFilters,
-  onComplete: () => void,
+  onDownloaded: (papers: PaperSummary[]) => void,
 ) {
   const { isServerDown } = useServerStatus()
   const [progress, setProgress] = useState<BatchDownloadProgress | null>(null)
@@ -35,24 +35,25 @@ export function useBatchDownload(
 
   const runBatch = async () => {
     clearCloseTimer()
+    const batch = selectedPapers.slice(0, MAX_BATCH_PAPERS)
 
     setProgress({
-      totalPapers: selectedPapers.length,
+      totalPapers: batch.length,
       completed: 0,
       status: "preparing",
       percentage: 0,
       failedCount: 0,
     })
 
-    await batchDownloadPapers(selectedPapers, filters, (update) => {
+    await batchDownloadPapers(batch, filters, (update) => {
       setProgress(update)
+      if (update.status === "complete") onDownloaded(batch)
 
       if (update.status === "complete" || update.status === "error") {
         const delay = update.status === "error" ? CLOSE_AFTER_ERROR_MS : CLOSE_AFTER_COMPLETE_MS
         closeTimerRef.current = setTimeout(() => {
           closeTimerRef.current = null
           setProgress(null)
-          if (update.status === "complete") onComplete()
         }, delay)
       }
     })
@@ -75,7 +76,7 @@ export function useBatchDownload(
         const toastId = toast.loading(`Downloading ${paper.fileName}...`)
         const success = await downloadFile(paper.url, paper.fileName)
         toast.dismiss(toastId)
-        if (success) onComplete()
+        if (success) onDownloaded(selectedPapers)
       } catch (error) {
         console.error("Download failed:", error)
         toast.error("Failed to download paper. Please try again.")
