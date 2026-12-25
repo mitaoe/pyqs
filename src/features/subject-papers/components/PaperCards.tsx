@@ -24,7 +24,7 @@ export default function PaperCards({ view, ...props }: PaperCollectionProps & { 
         >
           <div
             data-paper-file={paper.fileName}
-            className={`flex cursor-pointer justify-between bg-secondary border-2 rounded-xl transition-all duration-300 row:items-center row:sm:gap-4 row:p-3 row:sm:p-4 row:hover:shadow-md card:h-full card:flex-col card:p-4 card:sm:p-5 card:hover:shadow-lg ${
+            className={`flex cursor-pointer justify-between bg-secondary border-2 rounded-xl transition duration-300 row:items-center row:sm:gap-4 row:p-3 row:sm:p-4 row:hover:shadow-md card:h-full card:flex-col card:p-4 card:sm:p-5 card:hover:shadow-lg ${
               isSelected(paper.url)
                 ? "border-brand shadow-brand/20 row:shadow-xs/100 card:shadow-md/100 hover:shadow-initial"
                 : "border-accent/30 hover:border-accent/50"

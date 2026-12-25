@@ -1,10 +1,13 @@
 "use client"
 
-import { useState, useSyncExternalStore } from "react"
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
+import { useIsHydrated } from "@/hooks/useIsHydrated"
+import { ensureEntryId, readEntryValue, writeEntryValue } from "@/lib/history-entry"
 
 export type ViewMode = "grid" | "list" | "auto"
 
 const MOBILE_BREAKPOINT_PX = 640
+const VISIT = "paperView"
 
 function subscribe(listener: () => void) {
   window.addEventListener("resize", listener)
@@ -17,12 +20,24 @@ export function useViewMode() {
     () => window.innerWidth < MOBILE_BREAKPOINT_PX,
     () => undefined,
   )
-  const [chosenViewMode, setChosenViewMode] = useState<ViewMode>()
+  const isHydrated = useIsHydrated()
+  const savedViewMode = useMemo(
+    () => (isHydrated ? readEntryValue<ViewMode>(VISIT) : undefined),
+    [isHydrated],
+  )
+  const [changedViewMode, setChangedViewMode] = useState<ViewMode>()
   const widthViewMode: ViewMode = isPhone === undefined ? "auto" : isPhone ? "list" : "grid"
-  const viewMode = chosenViewMode ?? widthViewMode
+  const viewMode = changedViewMode ?? savedViewMode ?? widthViewMode
+
+  useEffect(() => {
+    ensureEntryId(VISIT)
+  }, [])
+
   const setViewMode = (mode: ViewMode) => {
-    if (mode !== viewMode) setChosenViewMode(mode)
+    if (mode === viewMode) return
+    writeEntryValue(VISIT, ensureEntryId(VISIT), mode)
+    setChangedViewMode(mode)
   }
 
-  return { viewMode, chosenViewMode, setViewMode }
+  return { viewMode, changedViewMode, setViewMode }
 }
