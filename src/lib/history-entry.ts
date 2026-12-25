@@ -28,3 +28,18 @@ export function writeEntryValue(name: string, id: string, value: unknown): void 
     console.warn(`Failed to save "${name}" to sessionStorage:`, error)
   }
 }
+
+let subjectOpenedFromList: string | undefined
+
+export function markOpenedFromList(subject: string | undefined): void {
+  subjectOpenedFromList = subject
+}
+
+export function recordOpenedFromList(subject: string): void {
+  if (subjectOpenedFromList !== subject) return
+
+  subjectOpenedFromList = undefined
+  window.history.replaceState({ ...window.history.state, fromList: true }, "")
+}
+
+export const wasOpenedFromList = (): boolean => window.history.state?.fromList === true

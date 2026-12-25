@@ -1,10 +1,18 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useLayoutEffect } from "react"
 import { ArrowUp } from "@phosphor-icons/react"
 import { scrollContainer } from "@/components/layout/scroll-container"
+import {
+  ensureEntryId,
+  markOpenedFromList,
+  readEntryValue,
+  writeEntryValue,
+} from "@/lib/history-entry"
 import SubjectAlphabetList, { AlphabetBar } from "./SubjectAlphabetList"
 import SubjectSearchBox from "./SubjectSearchBox"
+
+const VISIT = "listVisit"
 
 interface SubjectIndexProps {
   subjects: string[]
@@ -13,13 +21,21 @@ interface SubjectIndexProps {
 export default function SubjectIndex({ subjects }: SubjectIndexProps) {
   const [showGoUp, setShowGoUp] = useState(false)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    markOpenedFromList(undefined)
+
     const container = scrollContainer()
     if (!container) return
 
-    const handleScroll = () => setShowGoUp(container.scrollTop > 100)
+    const lastPlace = readEntryValue<number>(VISIT)
+    const visit = ensureEntryId(VISIT)
+    const handleScroll = () => {
+      setShowGoUp(container.scrollTop > 100)
+      writeEntryValue(VISIT, visit, container.scrollTop)
+    }
 
     container.addEventListener("scroll", handleScroll, { passive: true })
+    if (lastPlace) container.scrollTop = lastPlace
     return () => container.removeEventListener("scroll", handleScroll)
   }, [])
 

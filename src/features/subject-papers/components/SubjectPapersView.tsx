@@ -11,6 +11,7 @@ import { sameNameLabels } from "@/features/catalog/same-name-labels"
 import type { PaperSummary } from "@/features/catalog/types"
 import PDFViewer from "@/features/pdf-viewer/PDFViewer"
 import { useServerStatus } from "@/features/server-status/ServerStatusProvider"
+import { recordOpenedFromList } from "@/lib/history-entry"
 import { useBatchDownload } from "../hooks/useBatchDownload"
 import { useEntranceDelay } from "../hooks/useEntranceDelay"
 import { useOverlayHistory } from "../hooks/useOverlayHistory"
@@ -58,6 +59,10 @@ export default function SubjectPapersView({
   const { download, isDownloading } = usePaperDownload()
   const batch = useBatchDownload(selection.selectedList, filters, selection.deselectDownloaded)
   const closePreview = useCallback(() => closeOverlay("preview"), [closeOverlay])
+
+  useEffect(() => {
+    recordOpenedFromList(subject)
+  }, [subject])
 
   useEffect(() => {
     scrollToTop()
