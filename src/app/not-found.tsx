@@ -43,7 +43,7 @@ export default function NotFound() {
               damping: 17,
             }}
           >
-            <Link href="/" className={`${buttonClasses} bg-brand text-primary hover:bg-brand/90`}>
+            <Link href="/" className={`${buttonClasses} bg-blue-600 text-white hover:bg-blue-700`}>
               <House weight="bold" className="mr-2" size={20} />
               <span>Go Home</span>
             </Link>

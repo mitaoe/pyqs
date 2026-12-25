@@ -17,7 +17,7 @@ export default function FilterControl({ filtersState, buttonClassName }: FilterC
         onClick={toggleShowFilters}
         className={`${buttonClassName} rounded-lg transition-colors ${
           isAnyFilterActive || showFilters
-            ? "bg-brand text-white"
+            ? "bg-blue-600 text-white"
             : "bg-secondary text-content/80 hover:text-brand"
         }`}
         aria-label="Show filters"
@@ -55,7 +55,7 @@ function FilterDropdown({ filtersState }: { filtersState: PaperFiltersState }) {
               onClick={() => toggleFilter("years", year)}
               className={`px-2 py-1 text-xs rounded-md ${
                 filters.years.includes(year)
-                  ? "bg-brand text-white"
+                  ? "bg-blue-600 text-white"
                   : "bg-secondary hover:bg-brand/10 hover:text-brand"
               }`}
             >
@@ -74,7 +74,7 @@ function FilterDropdown({ filtersState }: { filtersState: PaperFiltersState }) {
               onClick={() => toggleFilter("examTypes", examType)}
               className={`px-2 py-1 text-xs rounded-md ${
                 filters.examTypes.includes(examType)
-                  ? "bg-brand text-white"
+                  ? "bg-blue-600 text-white"
                   : "bg-secondary hover:bg-brand/10 hover:text-brand"
               }`}
             >
