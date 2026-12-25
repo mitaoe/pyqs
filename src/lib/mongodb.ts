@@ -9,7 +9,6 @@ export function connectToMongo(uri: string): Promise<typeof mongoose> {
     .connect(uri, {
       bufferCommands: false,
       maxPoolSize: 10,
-      serverSelectionTimeoutMS: 5000,
       socketTimeoutMS: 45000,
       family: 4,
     })
