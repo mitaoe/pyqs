@@ -41,6 +41,7 @@ describe("catalog service with a file source", () => {
     expect(Object.keys(papers[0]).sort()).toEqual([
       "examType",
       "fileName",
+      "row",
       "standardSubject",
       "subject",
       "url",

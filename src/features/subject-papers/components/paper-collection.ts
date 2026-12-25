@@ -1,33 +1,28 @@
 import type { KeyboardEvent } from "react"
-import type { PaperRow } from "@/features/catalog/paper-details"
-import type { PaperSummary } from "@/features/catalog/types"
+import type { DescribedPaper } from "@/features/catalog/types"
 
 export interface PaperCollectionProps {
-  papers: PaperSummary[]
-  labelsByUrl: Map<string, string>
-  rowsByUrl: Map<string, PaperRow>
+  papers: DescribedPaper[]
   isSelectMode: boolean
   isSelected: (url: string) => boolean
   onToggleSelected: (url: string) => void
-  onPreview: (paper: PaperSummary) => void
-  onDownload: (paper: PaperSummary) => void
-  isDownloading: (paper: PaperSummary) => boolean
+  onPreview: (paper: DescribedPaper) => void
+  onDownload: (paper: DescribedPaper) => void
+  isDownloading: (paper: DescribedPaper) => boolean
   isServerDown: boolean
 }
 
 export function selectableCardProps(
-  paper: PaperSummary,
-  { isSelectMode, isSelected, onToggleSelected, labelsByUrl }: PaperCollectionProps,
+  paper: DescribedPaper,
+  { isSelectMode, isSelected, onToggleSelected }: PaperCollectionProps,
 ) {
   if (!isSelectMode) return {}
-
-  const label = labelsByUrl.get(paper.url)
 
   return {
     role: "checkbox",
     tabIndex: 0,
     "aria-checked": isSelected(paper.url),
-    "aria-label": label ? `${label}: ${paper.fileName}` : paper.fileName,
+    "aria-label": paper.label ? `${paper.label}: ${paper.fileName}` : paper.fileName,
     onClick: () => onToggleSelected(paper.url),
     onKeyDown: (event: KeyboardEvent) => {
       if (event.key !== " ") return

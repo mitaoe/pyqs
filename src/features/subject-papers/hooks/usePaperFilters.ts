@@ -21,8 +21,8 @@ export interface FilterOptions {
 
 const VISIT = "paperVisit"
 
-export function usePaperFilters(
-  papers: PaperSummary[],
+export function usePaperFilters<T extends PaperSummary>(
+  papers: T[],
   { isOpen, openOverlay, closeOverlay }: OverlayHistory,
 ) {
   const [filters, setFilters] = useState(() => readEntryValue<PaperFilters>(VISIT) ?? EMPTY_FILTERS)

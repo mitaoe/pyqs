@@ -1,14 +1,12 @@
 "use client"
 
-import { useCallback, useEffect, useMemo } from "react"
+import { useCallback, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { AnimatePresence } from "motion/react"
 import { toast } from "sonner"
 import FadeIn from "@/components/animations/FadeIn"
 import { scrollToTop } from "@/components/layout/scroll-container"
-import { paperRows } from "@/features/catalog/paper-details"
-import { sameNameLabels } from "@/features/catalog/same-name-labels"
-import type { PaperSummary } from "@/features/catalog/types"
+import type { DescribedPaper } from "@/features/catalog/types"
 import PDFViewer from "@/features/pdf-viewer/PDFViewer"
 import { useServerStatus } from "@/features/server-status/ServerStatusProvider"
 import { recordOpenedFromList } from "@/lib/history-entry"
@@ -33,7 +31,7 @@ const UNKNOWN_SUBJECT_REDIRECT_MS = 1500
 
 interface SubjectPapersViewProps {
   subject: string
-  papers: PaperSummary[]
+  papers: DescribedPaper[]
   isKnownSubject: boolean
 }
 
@@ -51,8 +49,6 @@ export default function SubjectPapersView({
   const { previewUrl, openOverlay, closeOverlay, showPreview } = overlayHistory
   const filtersState = usePaperFilters(papers, overlayHistory)
   const { filteredPapers, filters } = filtersState
-  const labelsByUrl = useMemo(() => sameNameLabels(papers), [papers])
-  const rowsByUrl = useMemo(() => paperRows(papers, labelsByUrl), [papers, labelsByUrl])
   const selection = usePaperSelection(filteredPapers, overlayHistory)
   const { download, isDownloading } = usePaperDownload()
   const batch = useBatchDownload(selection.selectedList, filters, selection.deselectDownloaded)
@@ -90,7 +86,7 @@ export default function SubjectPapersView({
   const hasPreviousPaper = previewIndex > 0
   const hasNextPaper = previewIndex >= 0 && previewIndex < filteredPapers.length - 1
 
-  const openPreview = (paper: PaperSummary) => {
+  const openPreview = (paper: DescribedPaper) => {
     if (isServerDown) {
       toast.error("Paper storage is currently unreachable. Preview is unavailable.")
       return
@@ -100,8 +96,6 @@ export default function SubjectPapersView({
 
   const collectionProps = {
     papers: filteredPapers,
-    labelsByUrl,
-    rowsByUrl,
     isSelectMode: selection.isSelectMode,
     isSelected: selection.isSelected,
     onToggleSelected: selection.togglePaper,
@@ -153,8 +147,8 @@ export default function SubjectPapersView({
           <PDFViewer
             key="pdf-viewer"
             paper={previewPaper}
-            label={labelsByUrl.get(previewPaper.url)}
-            row={rowsByUrl.get(previewPaper.url)}
+            label={previewPaper.label}
+            row={previewPaper.row}
             onClose={closePreview}
             onFailure={recordFailure}
             onPrev={

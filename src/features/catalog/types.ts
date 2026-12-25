@@ -19,6 +19,13 @@ export type PaperSummary = Pick<
   "fileName" | "url" | "year" | "examType" | "subject" | "standardSubject"
 >
 
+export interface PaperRow {
+  summary: string
+  fileName?: string
+}
+
+export type DescribedPaper = PaperSummary & { label?: string; row: PaperRow }
+
 export function toPaperSummary(paper: Paper): PaperSummary {
   return {
     fileName: paper.fileName,

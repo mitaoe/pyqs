@@ -1,4 +1,5 @@
 import type { Paper } from "@/types/paper"
+import type { PaperRow } from "./types"
 
 const CLASS_PREFIX =
   /^(DSY|FE|F[\s.]*Y|S[\s.]*Y|T[\s.]*Y|BE|M[\s.-]*tech|B[\s.-]*tech|Betch|Brtch)(?![a-z])[\s._-]*((?:B[\s.-]*tech|M[\s.-]*tech|Betch|Btecch|Btec)(?![a-z]))?|^(SY)Btech/i
@@ -226,11 +227,6 @@ export function namesAnotherCourse(fileName: string, subject: string): boolean {
   )
 }
 
-export interface PaperRow {
-  summary: string
-  fileName?: string
-}
-
 type RowPaper = Pick<Paper, "fileName" | "url" | "year" | "examType" | "standardSubject">
 
 function shownFileName({ fileName, examType }: RowPaper): string {
@@ -255,7 +251,7 @@ export function paperRows(
       if (!facts) return [paper.url, { summary: fileName }]
       const needsName =
         counts.get(key)! > 1 || namesAnotherCourse(paper.fileName, paper.standardSubject)
-      return [paper.url, { summary: facts, fileName: needsName ? fileName : undefined }]
+      return [paper.url, { summary: facts, ...(needsName && { fileName }) }]
     }),
   )
 }

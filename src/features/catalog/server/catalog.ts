@@ -1,6 +1,8 @@
 import { cache } from "react"
+import { paperRows } from "../paper-details"
 import { rewritePaperUrls } from "../pdf-url"
-import { toPaperSummary, type CatalogResponse, type PaperSummary } from "../types"
+import { sameNameLabels } from "../same-name-labels"
+import { toPaperSummary, type CatalogResponse, type DescribedPaper } from "../types"
 import { createFileSource } from "./file-source"
 import { createMongoSource } from "./mongo-source"
 import type { CatalogSource } from "./source"
@@ -41,9 +43,14 @@ export const getSubjectNames = cache((): Promise<string[]> => {
   return subjectNames.value
 })
 
-export const getSubjectPapers = cache(async (subject: string): Promise<PaperSummary[]> => {
-  const papers = await catalogSource().readSubjectPapers(subject)
-  return rewritePaperUrls(papers).map(toPaperSummary)
+export const getSubjectPapers = cache(async (subject: string): Promise<DescribedPaper[]> => {
+  const papers = rewritePaperUrls(await catalogSource().readSubjectPapers(subject))
+  const labels = sameNameLabels(papers)
+  const rows = paperRows(papers, labels)
+  return papers.map((paper) => {
+    const label = labels.get(paper.url)
+    return { ...toPaperSummary(paper), ...(label && { label }), row: rows.get(paper.url)! }
+  })
 })
 
 export async function getCatalogResponse(): Promise<CatalogResponse> {

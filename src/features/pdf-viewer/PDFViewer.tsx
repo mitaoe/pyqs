@@ -9,8 +9,8 @@ import {
   ArrowLeft,
   ArrowRight,
 } from "@phosphor-icons/react"
-import type { PaperRow } from "@/features/catalog/paper-details"
-import type { PaperSummary } from "@/features/catalog/types"
+import PaperChips from "@/components/PaperChips"
+import type { PaperRow, PaperSummary } from "@/features/catalog/types"
 import { downloadFile } from "@/features/downloads/download-file"
 import { saveBlob } from "@/features/downloads/save-blob"
 import { motion, useIsPresent } from "motion/react"
@@ -149,16 +149,7 @@ export default function PDFViewer({
         <header className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-y-1.5 px-3 sm:px-5 py-2 border-b border-accent/30 bg-primary/60 backdrop-blur-md shrink-0">
           <div className="contents sm:flex sm:items-center sm:gap-3 sm:min-w-0 sm:flex-1 sm:mr-3">
             <div className="flex items-center gap-2 shrink-0">
-              <span className="px-2 py-0.5 bg-accent/20 rounded-md text-xs font-medium">
-                {paper.year}
-              </span>
-              <span
-                className={`px-2 py-0.5 bg-primary/60 rounded-md text-xs font-medium ${
-                  paper.examType === "Unknown" ? "max-sm:hidden" : ""
-                }`}
-              >
-                {paper.examType}
-              </span>
+              <PaperChips year={paper.year} examType={paper.examType} className="px-2 py-0.5" />
             </div>
             <h3 className="text-sm sm:text-base font-semibold text-content max-sm:order-last max-sm:w-full max-sm:wrap-anywhere sm:truncate">
               <span className="sm:hidden">{shortTitle}</span>
