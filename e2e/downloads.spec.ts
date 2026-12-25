@@ -103,7 +103,7 @@ test("preview opens the PDF viewer and steps through papers", async ({ page, sto
   await expect(dialog).toBeVisible()
   await expect(dialog.locator("iframe")).toHaveAttribute(
     "src",
-    /mozilla\.github\.io\/pdf\.js\/web\/viewer\.html\?file=/,
+    /mozilla\.github\.io\/pdf\.js\/legacy\/web\/viewer\.html\?file=/,
   )
 
   await dialog.getByRole("button", { name: "Next PDF" }).click()
