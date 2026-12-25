@@ -55,11 +55,23 @@ const importDirection = [
   ),
 ]
 
+const filledBlue = "Filled blue comes from buttonLook or the bg-fill colour, never a blue shade."
+
 const eslintConfig = [
   ...nextCoreWebVitals,
   ...nextTypescript,
   prettier,
   ...importDirection,
+  {
+    files: ["src/**"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        { selector: "Literal[value=/bg-blue-/]", message: filledBlue },
+        { selector: "TemplateElement[value.raw=/bg-blue-/]", message: filledBlue },
+      ],
+    },
+  },
   {
     files: ["e2e/**"],
     rules: { "react-hooks/rules-of-hooks": "off" },

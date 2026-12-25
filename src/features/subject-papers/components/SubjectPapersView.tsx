@@ -43,7 +43,7 @@ export default function SubjectPapersView({
   const router = useRouter()
   const { isServerDown, recordFailure } = useServerStatus()
   const isEntering = useEntranceDelay(ENTRANCE_DELAY_MS)
-  const { viewMode, setViewMode, toggleViewMode } = useViewMode()
+  const { viewMode, setViewMode } = useViewMode()
   usePublicSubjectUrl(subject)
   const overlayHistory = useOverlayHistory()
   const { previewUrl, openOverlay, closeOverlay, showPreview } = overlayHistory
@@ -115,7 +115,6 @@ export default function SubjectPapersView({
         selection={selection}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
-        onToggleViewMode={toggleViewMode}
       />
 
       <FadeIn>

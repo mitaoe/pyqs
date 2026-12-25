@@ -9,6 +9,8 @@
   --color-accent: var(--accent);
   --color-content: var(--content);
   --color-brand: var(--brand);
+  --color-fill: var(--color-blue-600);
+  --color-fill-hover: var(--color-blue-700);
 }
 
 @theme {
