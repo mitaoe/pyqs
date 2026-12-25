@@ -71,7 +71,7 @@ export default function PapersToolbar({
           {selection?.isSelectMode ? (
             <button
               onClick={selection.toggleAll}
-              className="text-sm text-content/80 hover:text-brand flex items-center gap-1.5 py-1"
+              className="text-sm text-content/80 hover:text-brand-text flex items-center gap-1.5 py-1"
             >
               {selection.allSelected ? (
                 <>

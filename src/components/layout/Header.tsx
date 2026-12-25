@@ -29,7 +29,7 @@ export default function Header() {
       <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="text-xl font-bold tracking-tight text-content transition-colors hover:text-brand"
+          className="text-xl font-bold tracking-tight text-content transition-colors hover:text-brand-text"
         >
           <span className="ml-1 text-content">MITAoE PYQs</span>
         </Link>

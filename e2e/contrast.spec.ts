@@ -44,6 +44,8 @@ for (const theme of ["light", "dark"]) {
       await expectReadable(page, page.getByRole("link", { name: "Search Papers" }))
 
       await page.goto("/papers")
+      await expectReadable(page, page.getByRole("link", { name: "MITAoE PYQs" }))
+      await expectReadable(page, page.getByRole("button", { name: "Computer Networks" }))
       const letter = page.getByRole("button", { name: "Jump to subjects starting with letter A" })
       await letter.click()
       await expectReadable(page, letter)
@@ -68,11 +70,13 @@ for (const theme of ["light", "dark"]) {
       const card = paperCards(page).first()
       await expectReadable(page, card.getByRole("button", { name: "Download" }))
 
+      await expectReadable(page, visible("Enter selection mode"))
       await visible("Show filters").click()
       await visible("2024").click()
       await expectReadable(page, visible("2024"))
       await expectReadable(page, visible("Show filters"))
       await visible("Close filters").click()
+      await expectReadable(page, visible("Clear All Filters"))
 
       await card.getByRole("button", { name: "Preview" }).click()
       await expectReadable(page, page.getByRole("button", { name: "Download paper" }))

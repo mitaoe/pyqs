@@ -39,7 +39,7 @@ function Breadcrumb({ path, onNavigate }: { path: string; onNavigate: (path: str
 
   return (
     <div className="flex select-none items-center gap-2 text-sm">
-      <button onClick={() => onNavigate("")} className="text-content/60 hover:text-content">
+      <button onClick={() => onNavigate("")} className="text-content/70 hover:text-content">
         root
       </button>
       {parts.map((part, index) => (
@@ -47,7 +47,7 @@ function Breadcrumb({ path, onNavigate }: { path: string; onNavigate: (path: str
           <span className="text-content/70">/</span>
           <button
             onClick={() => onNavigate(parts.slice(0, index + 1).join("/"))}
-            className="text-content/60 hover:text-content"
+            className="text-content/70 hover:text-content"
           >
             {part}
           </button>

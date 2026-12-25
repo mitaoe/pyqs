@@ -50,7 +50,7 @@ export default function BatchDownloadDialog({
 
         {progress.status === "error" && (
           <div className="mt-4 text-center">
-            <p className="text-red-500 mb-4 text-sm">{progress.error}</p>
+            <p className="text-red-700 dark:text-red-400 mb-4 text-sm">{progress.error}</p>
             <button
               onClick={onRetry}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${buttonLook.filled}`}

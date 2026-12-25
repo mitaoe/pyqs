@@ -46,8 +46,8 @@ export function AlphabetBar({ subjects }: SubjectsProps) {
                   ? activeSection === letter
                     ? "bg-fill text-white shadow-md ring-2 ring-brand/50"
                     : hoverLetter === letter
-                      ? "bg-brand/10 text-brand border border-brand/20 shadow-xs"
-                      : "bg-secondary text-content/80 hover:bg-brand/10 hover:text-brand"
+                      ? "bg-brand/10 text-brand-text border border-brand/20 shadow-xs"
+                      : "bg-secondary text-content/80 hover:bg-brand/10 hover:text-brand-text"
                   : "cursor-default opacity-40 bg-secondary/80"
               }
             `}
@@ -106,7 +106,7 @@ export default function SubjectAlphabetList({ subjects }: SubjectsProps) {
                       <button
                         onClick={() => openSubject(subject)}
                         {...prefetchHandlers(subject)}
-                        className="text-left py-2.5 px-2.5 text-content transition-colors duration-200 w-full text-base sm:text-lg font-medium group-hover:text-brand"
+                        className="text-left py-2.5 px-2.5 text-content transition-colors duration-200 w-full text-base sm:text-lg font-medium group-hover:text-brand-text"
                       >
                         {subject}
                       </button>

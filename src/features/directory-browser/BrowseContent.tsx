@@ -77,7 +77,7 @@ export default function BrowseContent() {
 
   if (error) {
     return (
-      <div className="rounded-lg border border-red-500/20 bg-red-500/10 p-4 text-red-500">
+      <div className="rounded-lg border border-red-500/20 bg-red-500/10 p-4 text-red-700 dark:text-red-500">
         {error.message}
       </div>
     )
