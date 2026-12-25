@@ -17,10 +17,10 @@ export function rewriteDirectoryUrls(node: DirectoryNode): DirectoryNode {
   const rewritten: DirectoryNode = {
     ...node,
     path: rewritePdfUrl(node.path),
-    meta: {
-      ...node.meta,
-      papers: rewritePaperUrls(node.meta.papers),
-    },
+  }
+
+  if (node.meta.papers) {
+    rewritten.meta = { ...node.meta, papers: rewritePaperUrls(node.meta.papers) }
   }
 
   if (rewritten.metadata) {
@@ -28,7 +28,7 @@ export function rewriteDirectoryUrls(node: DirectoryNode): DirectoryNode {
   }
 
   rewritten.children = Object.fromEntries(
-    Object.entries(node.children).map(([key, child]) => [key, rewriteDirectoryUrls(child)]),
+    Object.entries(node.children ?? {}).map(([key, child]) => [key, rewriteDirectoryUrls(child)]),
   ) as Record<string, DirectoryNode>
 
   return rewritten

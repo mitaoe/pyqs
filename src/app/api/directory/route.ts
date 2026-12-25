@@ -40,18 +40,9 @@ export async function GET() {
     console.error("Failed to fetch directory structure:", error)
 
     if (error instanceof Error && (error.name === "MongooseError" || error.name === "MongoError")) {
-      return NextResponse.json(
-        { error: "Database connection error", details: error.message },
-        { status: 503 },
-      )
+      return NextResponse.json({ error: "Database connection error" }, { status: 503 })
     }
 
-    return NextResponse.json(
-      {
-        error: "Failed to fetch directory structure",
-        details: error instanceof Error ? error.message : "Unknown error",
-      },
-      { status: 500 },
-    )
+    return NextResponse.json({ error: "Failed to fetch directory structure" }, { status: 500 })
   }
 }
