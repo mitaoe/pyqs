@@ -43,7 +43,7 @@ A feature owns its components, hooks and logic. Code used by two features moves 
 
 ## The preview's PDF.js viewer
 
-The site fetches a paper once (`features/downloads/load-pdf.ts`) and hands it to Mozilla's legacy viewer, so preview, Download and the offline cache share those bytes. New Tab keeps the paper's own address, so it can be shared and reloaded. `next.config.ts` assembles the viewer into `public/pdfjs/<version>/` (ignored by git) from `vendor/pdfjs-viewer/` and `pdfjs-dist`. `vendor/pdfjs-viewer/` holds what the npm package does not ship, unmodified except that `locale/locale.json` lists English only.
+The site fetches a paper once (`features/downloads/load-pdf.ts`) and hands it to Mozilla's legacy viewer. Download, one selected paper and the ZIP go through the same function, so every paper is read from the offline cache or fetched once, saved, and shared with a load already running. New Tab keeps the paper's own address, so it can be shared and reloaded. `next.config.ts` assembles the viewer into `public/pdfjs/<version>/` (ignored by git) from `vendor/pdfjs-viewer/` and `pdfjs-dist`. `vendor/pdfjs-viewer/` holds what the npm package does not ship, unmodified except that `locale/locale.json` lists English only.
 
 To update PDF.js, bump `pdfjs-dist`, then replace `viewer.html`, `viewer.mjs`, `viewer.css`, `locale/en-US/viewer.ftl` and `LICENSE` with the ones in `pdfjs-<version>-legacy-dist.zip` from the [matching release](https://github.com/mozilla/pdf.js/releases), after checking the zip against the SHA-256 shown there. A unit test fails while the two versions differ.
 

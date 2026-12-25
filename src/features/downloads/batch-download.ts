@@ -1,7 +1,6 @@
 import { toast } from "sonner"
 import type { PaperFilters } from "@/features/catalog/papers"
-import { fetchWithTimeout } from "@/lib/fetch-with-timeout"
-import { getCacheManager } from "./pdf-cache/manager"
+import { loadPdf } from "./load-pdf"
 import { saveBlob } from "./save-blob"
 import type { BatchDownloadProgress, DownloadablePaper, ProgressCallback } from "./types"
 import { formatZipFilename, zipEntryNames } from "./zip-filename"
@@ -16,6 +15,17 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 function downloadPercentage(done: number, total: number): number {
   return DOWNLOAD_START + (done / total) * (DOWNLOAD_END - DOWNLOAD_START)
+}
+
+async function paperBytes(
+  paper: DownloadablePaper,
+  onFraction: (fraction: number) => void,
+): Promise<ArrayBuffer> {
+  const { blob, saved } = await loadPdf(paper.url, paper.fileName, paper, {
+    onProgress: (received, total) => total && onFraction(Math.min(received / total, 1)),
+  })
+  await saved
+  return blob.arrayBuffer()
 }
 
 function uniqueByUrl<T extends { url: string }>(papers: T[]): T[] {
@@ -56,7 +66,6 @@ export async function batchDownloadPapers(
     const JSZip = (await import("jszip")).default
     const zip = new JSZip()
     const entryNames = zipEntryNames(uniquePapers)
-    const cacheManager = getCacheManager()
 
     const progress: BatchDownloadProgress = {
       totalPapers: uniquePapers.length,
@@ -69,96 +78,26 @@ export async function batchDownloadPapers(
 
     report()
 
-    const cachedPapers: Array<{ paper: DownloadablePaper; pdfData: ArrayBuffer }> = []
-    const uncachedPapers: DownloadablePaper[] = []
-
-    progress.status = "preparing"
-    progress.currentPaper = "Checking cache for existing papers..."
-    report()
-
-    for (let i = 0; i < uniquePapers.length; i++) {
-      const paper = uniquePapers[i]
-
-      if (i % 5 === 0 || i === uniquePapers.length - 1) {
-        progress.percentage = Math.round((i / uniquePapers.length) * 2)
-        progress.currentPaper = `Checking cache... (${i + 1}/${uniquePapers.length})`
-        report()
-        await wait(10)
-      }
-
-      const cachedData = await cacheManager.getPdf(paper.url)
-      if (cachedData) {
-        cachedPapers.push({ paper, pdfData: cachedData })
-      } else {
-        uncachedPapers.push(paper)
-      }
-    }
-
-    const cacheHitCount = cachedPapers.length
-    const networkFetchCount = uncachedPapers.length
-
-    await wait(400)
-    progress.status = "downloading"
-    progress.percentage = DOWNLOAD_START
-    progress.completed = 0
-
-    if (cacheHitCount > 0 && networkFetchCount > 0) {
-      progress.currentPaper = `${cacheHitCount} cached • ${networkFetchCount} to download`
-    } else if (cacheHitCount > 0) {
-      progress.currentPaper = `${cacheHitCount} papers from cache`
-    } else {
-      progress.currentPaper = `${networkFetchCount} papers to download`
-    }
-
-    report()
-
     let successCount = 0
     let errorCount = 0
-
-    for (let i = 0; i < cachedPapers.length; i++) {
-      const { paper, pdfData } = cachedPapers[i]
-      try {
-        zip.file(entryNames.get(paper.url)!, pdfData)
-        successCount++
-      } catch (error) {
-        console.error(`Error processing cached ${paper.fileName}:`, error)
-        errorCount++
-        progress.failedCount = errorCount
-      }
-
-      progress.completed = i + 1
-      progress.percentage = downloadPercentage(progress.completed, uniquePapers.length)
-      progress.currentPaper = `Downloading ${i + 1} of ${uniquePapers.length}`
+    const advanceTo = (done: number) => {
+      const percentage = downloadPercentage(done, uniquePapers.length)
+      if (Math.round(percentage) === Math.round(progress.percentage!)) return
+      progress.percentage = percentage
       report()
     }
 
-    for (let i = 0; i < uncachedPapers.length; i++) {
-      const paper = uncachedPapers[i]
+    progress.status = "downloading"
+
+    for (let i = 0; i < uniquePapers.length; i++) {
+      const paper = uniquePapers[i]
+      progress.currentPaper = `Downloading ${i + 1} of ${uniquePapers.length}`
+      progress.percentage = downloadPercentage(i, uniquePapers.length)
+      report()
+
       try {
-        progress.currentPaper = `Downloading ${cachedPapers.length + i + 1} of ${uniquePapers.length}`
-        report()
-
-        const response = await fetchWithTimeout(paper.url)
-
-        if (!response.ok) {
-          throw new Error(`status ${response.status}`)
-        }
-
-        const pdfData = await response.arrayBuffer()
-
-        try {
-          await cacheManager.storePdf(
-            paper.url,
-            pdfData,
-            paper.fileName,
-            paper.subject || "Unknown",
-            paper.year || "Unknown",
-          )
-        } catch (cacheError) {
-          console.warn("Failed to cache PDF:", cacheError)
-        }
-
-        zip.file(entryNames.get(paper.url)!, pdfData)
+        const bytes = await paperBytes(paper, (fraction) => advanceTo(i + fraction))
+        zip.file(entryNames.get(paper.url)!, bytes)
         successCount++
       } catch (error) {
         console.error(`Error processing ${paper.fileName}:`, error)
@@ -166,7 +105,7 @@ export async function batchDownloadPapers(
         progress.failedCount = errorCount
       }
 
-      progress.completed = cachedPapers.length + i + 1
+      progress.completed = i + 1
       progress.percentage = downloadPercentage(progress.completed, uniquePapers.length)
       report()
     }

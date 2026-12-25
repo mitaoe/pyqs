@@ -41,7 +41,7 @@ export default function SubjectPapersView({
   isKnownSubject,
 }: SubjectPapersViewProps) {
   const router = useRouter()
-  const { isServerDown, recordFailure } = useServerStatus()
+  const { isServerDown } = useServerStatus()
   const isEntering = useEntranceDelay(ENTRANCE_DELAY_MS)
   const { viewMode, setViewMode } = useViewMode()
   usePublicSubjectUrl(subject)
@@ -50,8 +50,14 @@ export default function SubjectPapersView({
   const filtersState = usePaperFilters(papers, overlayHistory)
   const { filteredPapers, filters } = filtersState
   const selection = usePaperSelection(filteredPapers, overlayHistory)
-  const { download, isDownloading } = usePaperDownload()
-  const batch = useBatchDownload(selection.selectedList, filters, selection.deselectDownloaded)
+  const paperDownload = usePaperDownload()
+  const { download, isDownloading, refuseWhenDown, recordFailure } = paperDownload
+  const batch = useBatchDownload(
+    selection.selectedList,
+    filters,
+    selection.deselectDownloaded,
+    paperDownload,
+  )
   const closePreview = useCallback(() => closeOverlay("preview"), [closeOverlay])
 
   useEffect(() => {
@@ -87,10 +93,7 @@ export default function SubjectPapersView({
   const hasNextPaper = previewIndex >= 0 && previewIndex < filteredPapers.length - 1
 
   const openPreview = (paper: DescribedPaper) => {
-    if (isServerDown) {
-      toast.error("Paper storage is currently unreachable. Preview is unavailable.")
-      return
-    }
+    if (refuseWhenDown("Preview is unavailable.")) return
     openOverlay("preview", paper.url)
   }
 
@@ -150,6 +153,8 @@ export default function SubjectPapersView({
             row={previewPaper.row}
             onClose={closePreview}
             onFailure={recordFailure}
+            onDownload={(loaded) => download(previewPaper, loaded)}
+            isDownloading={isDownloading(previewPaper)}
             onPrev={
               hasPreviousPaper ? () => showPreview(filteredPapers[previewIndex - 1].url) : undefined
             }
