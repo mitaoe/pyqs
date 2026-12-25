@@ -47,6 +47,43 @@ The site fetches a paper once (`features/downloads/load-pdf.ts`) and hands it to
 
 To update PDF.js, bump `pdfjs-dist`, then replace `viewer.html`, `viewer.mjs`, `viewer.css`, `locale/en-US/viewer.ftl` and `LICENSE` with the ones in `pdfjs-<version>-legacy-dist.zip` from the [matching release](https://github.com/mozilla/pdf.js/releases), after checking the zip against the SHA-256 shown there. A unit test fails while the two versions differ.
 
+## The shape of the code
+
+```
+ app/            routes: fetch data, pick a screen, nothing else
+   |
+ screens         home | subject-index | subject-papers | directory-browser
+   |
+ abilities       pdf-viewer -> downloads (loadPdf, ZIP, offline store)
+   |             server-status | settings
+   |
+ catalog         what a paper is: subjects, facts, labels, filters, search
+   |
+ lib, config     browser storage, browser history, MongoDB, addresses
+
+ components/     buttons, chips, animations: import no feature
+ components/layout   the page shell: may mount settings
+
+ Apart, run by hand:  scripts/pyq-generator + SubjectManager + mappings + data/
+                      -> writes the one catalog document the site reads
+```
+
+Lint enforces these (`eslint.config.mjs`):
+
+- Imports go down the picture, never up or sideways. The table of which feature may import which is in the lint config.
+- Only `features/catalog` reads meaning from a file name, on the server. Screens get each paper with its label and row text from `getSubjectPapers`.
+- Only `src/lib/history-entry.ts` touches `window.history`.
+- Filled blue comes from `buttonLook` (`components/button.ts`) or the `fill` colour, never a blue shade.
+
+### Entry or visit
+
+State kept in browser history belongs either to one history entry or to a visit, and the difference decides where it goes.
+
+- **Entry:** something Back should undo. An open overlay (filters, preview, selection) is written on the entry it opened, through `useOverlayHistory`, so Back closes it.
+- **Visit:** something Back and Forward should keep. Filters and the scroll position of the subject list are saved in `sessionStorage` under an id (`paperVisit`, `listVisit`) that every entry of the visit copies.
+
+A history write must keep the keys already on the entry; the writer does this.
+
 ## Free-tier budget
 
 The app is built to stay inside Vercel Hobby and Cloudflare free limits for thousands of students:

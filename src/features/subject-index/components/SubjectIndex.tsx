@@ -3,12 +3,8 @@
 import { useState, useLayoutEffect } from "react"
 import { ArrowUp } from "@phosphor-icons/react"
 import { scrollContainer } from "@/components/layout/scroll-container"
-import {
-  ensureEntryId,
-  markOpenedFromList,
-  readEntryValue,
-  writeEntryValue,
-} from "@/lib/history-entry"
+import { markOpenedFromList } from "@/features/catalog/opened-from-list"
+import { ensureEntryId, readEntryValue, writeEntryValue } from "@/lib/history-entry"
 import SubjectAlphabetList, { AlphabetBar } from "./SubjectAlphabetList"
 import SubjectSearchBox from "./SubjectSearchBox"
 

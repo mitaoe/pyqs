@@ -57,11 +57,24 @@ const importDirection = [
 
 const filledBlue = "Filled blue comes from buttonLook or the bg-fill colour, never a blue shade."
 
+const oneHistoryWriter = "Only src/lib/history-entry.ts touches window.history."
+
 const eslintConfig = [
   ...nextCoreWebVitals,
   ...nextTypescript,
   prettier,
   ...importDirection,
+  {
+    files: ["src/**"],
+    ignores: ["src/lib/history-entry.ts"],
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        { object: "window", property: "history", message: oneHistoryWriter },
+      ],
+      "no-restricted-globals": ["error", { name: "history", message: oneHistoryWriter }],
+    },
+  },
   {
     files: ["src/**"],
     rules: {

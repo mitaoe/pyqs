@@ -1,17 +1,33 @@
-const entryId = (name: string): string | undefined => window.history.state?.[name]
+export const readEntry = <T>(key: string): T | undefined => window.history.state?.[key]
+
+export function writeEntry(
+  values: Record<string, unknown>,
+  method: "pushState" | "replaceState" = "replaceState",
+): void {
+  window.history[method]({ ...window.history.state, ...values }, "")
+}
+
+export function replaceUrl(url: string): void {
+  const state = window.history.state
+  const ownState = Object.entries(state ?? {}).filter(([key]) => !key.startsWith("__"))
+  window.history.replaceState(Object.fromEntries(ownState), "", url)
+  if (!window.history.state?.__NA) window.history.replaceState(state, "", url)
+}
+
+export const travel = (delta: number): void => window.history.go(delta)
 
 export function ensureEntryId(name: string): string {
-  const existing = entryId(name)
+  const existing = readEntry<string>(name)
   if (existing) return existing
 
   const id = `${Date.now()}-${Math.random()}`
-  window.history.replaceState({ ...window.history.state, [name]: id }, "")
+  writeEntry({ [name]: id })
   return id
 }
 
 export function readEntryValue<T>(name: string): T | undefined {
   if (typeof window === "undefined") return
-  const id = entryId(name)
+  const id = readEntry<string>(name)
   if (!id) return
   try {
     const value = sessionStorage.getItem(`${name}:${id}`)
@@ -28,18 +44,3 @@ export function writeEntryValue(name: string, id: string, value: unknown): void 
     console.warn(`Failed to save "${name}" to sessionStorage:`, error)
   }
 }
-
-let subjectOpenedFromList: string | undefined
-
-export function markOpenedFromList(subject: string | undefined): void {
-  subjectOpenedFromList = subject
-}
-
-export function recordOpenedFromList(subject: string): void {
-  if (subjectOpenedFromList !== subject) return
-
-  subjectOpenedFromList = undefined
-  window.history.replaceState({ ...window.history.state, fromList: true }, "")
-}
-
-export const wasOpenedFromList = (): boolean => window.history.state?.fromList === true
