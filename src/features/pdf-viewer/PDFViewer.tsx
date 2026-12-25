@@ -12,7 +12,9 @@ import {
 import type { PaperRow } from "@/features/catalog/paper-details"
 import type { PaperSummary } from "@/features/catalog/types"
 import { downloadFile } from "@/features/downloads/download-file"
+import { saveBlob } from "@/features/downloads/save-blob"
 import { motion, useIsPresent } from "motion/react"
+import { usePreviewDocument, VIEWER_URL } from "./usePreviewDocument"
 
 interface PDFViewerProps {
   paper: PaperSummary
@@ -27,7 +29,16 @@ interface PDFViewerProps {
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), a[href], iframe, [tabindex]:not([tabindex="-1"])'
 
-const LOAD_TIMEOUT_MS = 20000
+const MEGABYTE = 1024 * 1024
+
+function formatProgress(received: number, total = 0): string {
+  const [unit, size, digits] =
+    Math.max(received, total) < MEGABYTE ? ["KB", 1024, 0] : ["MB", MEGABYTE, 1]
+  const format = (bytes: number) => (bytes / size).toFixed(digits)
+  return total >= received
+    ? `${format(received)} of ${format(total)} ${unit}`
+    : `${format(received)} ${unit}`
+}
 
 export default function PDFViewer({
   paper,
@@ -39,9 +50,6 @@ export default function PDFViewer({
   onFailure,
 }: PDFViewerProps) {
   const [downloading, setDownloading] = useState(false)
-  const [loaded, setLoaded] = useState(false)
-  const [failed, setFailed] = useState(false)
-  const [attempt, setAttempt] = useState(0)
   const overlayRef = useRef<HTMLDivElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
   const isPresent = useIsPresent()
@@ -49,34 +57,7 @@ export default function PDFViewer({
   const title = label ? `${label}: ${paper.fileName}` : paper.fileName
   const summary = row?.summary ?? paper.fileName
   const shortTitle = label ? `${label}: ${summary}` : summary
-  const viewerUrl = `https://mozilla.github.io/pdf.js/legacy/web/viewer.html?file=${encodeURIComponent(paper.url)}`
-
-  const [lastViewerUrl, setLastViewerUrl] = useState(viewerUrl)
-  if (viewerUrl !== lastViewerUrl) {
-    setLastViewerUrl(viewerUrl)
-    setLoaded(false)
-    setFailed(false)
-    setAttempt(0)
-  }
-
-  const isLoading = !loaded && !failed
-
-  useEffect(() => {
-    if (loaded || failed) return
-
-    const timer = setTimeout(() => {
-      setFailed(true)
-      onFailure?.()
-    }, LOAD_TIMEOUT_MS)
-
-    return () => clearTimeout(timer)
-  }, [viewerUrl, attempt, loaded, failed, onFailure])
-
-  const handleRetry = useCallback(() => {
-    setLoaded(false)
-    setFailed(false)
-    setAttempt((value) => value + 1)
-  }, [])
+  const preview = usePreviewDocument(paper, onFailure)
 
   useLayoutEffect(() => {
     if (!isPresent) overlayRef.current?.removeAttribute("inert")
@@ -129,6 +110,7 @@ export default function PDFViewer({
     if (downloading) return
     setDownloading(true)
     try {
+      if (preview.file) return saveBlob(preview.file.blob, preview.file.fileName)
       const succeeded = await downloadFile(paper.url, paper.fileName, paper)
       if (!succeeded) {
         onFailure?.()
@@ -136,7 +118,7 @@ export default function PDFViewer({
     } finally {
       setDownloading(false)
     }
-  }, [paper, downloading, onFailure])
+  }, [paper, preview.file, downloading, onFailure])
 
   return (
     <motion.div
@@ -245,19 +227,23 @@ export default function PDFViewer({
         </header>
 
         <div className="flex-1 relative bg-neutral-900">
-          {isLoading && (
+          {preview.isLoading && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 z-10 bg-neutral-900">
               <div className="relative">
                 <div className="w-12 h-12 border-3 border-accent/20 border-t-brand rounded-full animate-spin" />
               </div>
               <div className="text-center">
                 <p className="text-content/80 text-sm font-medium">Loading PDF...</p>
-                <p className="text-content/50 text-xs mt-1">This may take a moment</p>
+                <p className="text-content/50 text-xs mt-1">
+                  {preview.received
+                    ? formatProgress(preview.received, preview.total)
+                    : "This may take a moment"}
+                </p>
               </div>
             </div>
           )}
 
-          {failed && (
+          {preview.failed && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 z-10 bg-neutral-900 px-6 text-center">
               <p className="text-content/80 text-sm font-medium">This paper could not be loaded</p>
               <p className="text-content/50 text-xs max-w-sm">
@@ -265,7 +251,7 @@ export default function PDFViewer({
               </p>
               <div className="flex items-center gap-2">
                 <button
-                  onClick={handleRetry}
+                  onClick={preview.retry}
                   className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-medium transition-all duration-200 hover:bg-blue-700 focus:outline-hidden focus:ring-2 focus:ring-brand/50"
                 >
                   Try again
@@ -283,11 +269,11 @@ export default function PDFViewer({
           )}
 
           <iframe
-            key={`${viewerUrl}#${attempt}`}
-            src={viewerUrl}
+            key={preview.key}
+            src={VIEWER_URL}
             title={paper.fileName}
             className="w-full h-full border-0"
-            onLoad={() => setLoaded(true)}
+            onLoad={(event) => preview.onViewerLoad(event.currentTarget)}
             allow="fullscreen"
           />
         </div>

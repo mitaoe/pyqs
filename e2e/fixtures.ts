@@ -4,7 +4,12 @@ export const SUBJECT = "Computer Networks"
 export const SUBJECT_URL = `/papers?subject=${encodeURIComponent(SUBJECT)}`
 export const SUBJECT_PAPER_COUNT = 60
 
-export const PDF_BYTES = Buffer.from("%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n")
+export const PDF_BYTES = Buffer.from(
+  "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n" +
+    "2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n" +
+    "3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\n" +
+    "trailer<</Root 1 0 R>>\n%%EOF\n",
+)
 
 const CORS = { "access-control-allow-origin": "*" }
 
@@ -23,9 +28,6 @@ export const test = base.extend<{ storage: Storage; appRequests: string[] }>({
         async (route) => {
           const url = route.request().url()
           storage.requests.push(url)
-          if (url.startsWith("https://mozilla.github.io/pdf.js/")) {
-            return route.fulfill({ contentType: "text/html", body: "<p>pdf.js viewer</p>" })
-          }
           if (!storage.isUp) return route.fulfill({ status: 503, headers: CORS, body: "down" })
           return route.fulfill({ contentType: "application/pdf", headers: CORS, body: PDF_BYTES })
         },

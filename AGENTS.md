@@ -25,7 +25,7 @@ src/
     subject-index/     /papers: A–Z bar, search box, subject list
     subject-papers/    a subject's papers: toolbar, filters, selection, grid/list, batch download
     downloads/         single and ZIP downloads, IndexedDB PDF cache
-    pdf-viewer/        preview dialog (hosted PDF.js)
+    pdf-viewer/        preview dialog (PDF.js viewer served from this site)
     server-status/     paper storage health check and banner
     settings/          theme, cursor, clear cache
     home/              landing hero
@@ -40,6 +40,12 @@ src/
 A feature owns its components, hooks and logic. Code used by two features moves to `components/` or `lib/`; domain logic used by several features belongs in `features/catalog`. Route files stay thin and compose features.
 
 `src/scripts`, `src/models`, `src/types/paper.ts`, `src/utils/SubjectManager.ts` and `src/config/mappings.ts` are used by `pnpm crawl` and `pnpm pyq-gen`. Change them only together with the scripts.
+
+## The preview's PDF.js viewer
+
+The site fetches a paper once (`features/downloads/load-pdf.ts`) and hands it to Mozilla's legacy viewer, so preview, Download and the offline cache share those bytes. New Tab keeps the paper's own address, so it can be shared and reloaded. `next.config.ts` assembles the viewer into `public/pdfjs/<version>/` (ignored by git) from `vendor/pdfjs-viewer/` and `pdfjs-dist`. `vendor/pdfjs-viewer/` holds what the npm package does not ship, unmodified except that `locale/locale.json` lists English only.
+
+To update PDF.js, bump `pdfjs-dist`, then replace `viewer.html`, `viewer.mjs`, `viewer.css`, `locale/en-US/viewer.ftl` and `LICENSE` with the ones in `pdfjs-<version>-legacy-dist.zip` from the [matching release](https://github.com/mozilla/pdf.js/releases), after checking the zip against the SHA-256 shown there. A unit test fails while the two versions differ.
 
 ## Free-tier budget
 

@@ -1,0 +1,128 @@
+import { readFile } from "node:fs/promises"
+import type { Page } from "@playwright/test"
+import { expect, openSubject, paperCards, PDF_BYTES, test } from "./fixtures"
+
+const previewButton = (page: Page, index = 0) =>
+  paperCards(page).nth(index).getByRole("button", { name: "Preview" })
+const dialog = (page: Page) => page.getByRole("dialog")
+const drawnPage = (page: Page) => page.frameLocator("[role=dialog] iframe").locator(".page canvas")
+const paperRequests = (requests: string[]) => requests.filter((url) => url.endsWith(".pdf"))
+
+async function downloadFromPreview(page: Page) {
+  const download = page.waitForEvent("download")
+  await dialog(page).getByRole("button", { name: "Download paper" }).click()
+  return readFile((await (await download).path())!)
+}
+
+async function savedPapers(page: Page) {
+  return page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        const open = indexedDB.open("mitaoe-pyqs-cache", 1)
+        open.onsuccess = () => {
+          const count = open.result.transaction("pdfs").objectStore("pdfs").count()
+          count.onsuccess = () => resolve(count.result)
+        }
+      }),
+  )
+}
+
+test("preview and download share one fetch of the paper", async ({ page, storage }) => {
+  await openSubject(page)
+  await previewButton(page).click()
+  await expect(drawnPage(page)).toBeVisible()
+
+  expect(await downloadFromPreview(page)).toEqual(PDF_BYTES)
+  await expect(dialog(page).getByRole("link", { name: "Open paper in a new tab" })).toHaveAttribute(
+    "href",
+    storage.requests.find((url) => url.endsWith(".pdf"))!,
+  )
+  expect(paperRequests(storage.requests)).toHaveLength(1)
+
+  await page.keyboard.press("Escape")
+  await expect(dialog(page)).toHaveCount(0)
+})
+
+test("a paper saved on the device previews without the network", async ({ page, storage }) => {
+  await openSubject(page)
+  await previewButton(page).click()
+  await expect(drawnPage(page)).toBeVisible()
+  await expect.poll(() => savedPapers(page)).toBe(1)
+
+  await page.reload()
+  await expect(drawnPage(page)).toBeVisible()
+
+  expect(paperRequests(storage.requests)).toHaveLength(1)
+})
+
+test("the preview shows how much has arrived and Download joins that fetch", async ({ page }) => {
+  await page.addInitScript((pdf) => {
+    const realFetch = window.fetch.bind(window)
+    const state = window as unknown as { paperFetches: number; finishPaper: () => void }
+    state.paperFetches = 0
+    window.fetch = async (input, init) => {
+      if (!String(input).endsWith(".pdf")) return realFetch(input, init)
+      state.paperFetches++
+      const bytes = new Uint8Array(2 * 1024 * 1024).fill(32)
+      bytes.set(new TextEncoder().encode(pdf))
+      const body = new ReadableStream({
+        start(controller) {
+          controller.enqueue(bytes.slice(0, 1.2 * 1024 * 1024))
+          state.finishPaper = () => {
+            controller.enqueue(bytes.slice(1.2 * 1024 * 1024))
+            controller.close()
+          }
+        },
+      })
+      return new Response(body, { headers: { "content-length": String(bytes.length) } })
+    }
+  }, PDF_BYTES.toString())
+  await openSubject(page)
+  await previewButton(page).click()
+  await expect(dialog(page).getByText("1.2 of 2.0 MB")).toBeVisible()
+
+  const download = page.waitForEvent("download")
+  await dialog(page).getByRole("button", { name: "Download paper" }).click()
+  await page.evaluate(() => (window as unknown as { finishPaper: () => void }).finishPaper())
+  await download
+
+  await expect(drawnPage(page)).toBeVisible()
+  expect(
+    await page.evaluate(() => (window as unknown as { paperFetches: number }).paperFetches),
+  ).toBe(1)
+})
+
+test("a failed preview says so and Try again fetches the paper", async ({ page, storage }) => {
+  await openSubject(page)
+  storage.isUp = false
+  await previewButton(page).click()
+  await expect(dialog(page).getByText("This paper could not be loaded")).toBeVisible()
+
+  storage.isUp = true
+  await dialog(page).getByRole("button", { name: "Try again" }).click()
+
+  await expect(drawnPage(page)).toBeVisible()
+  await expect(dialog(page).getByText("This paper could not be loaded")).toHaveCount(0)
+})
+
+test("stepping past a loading paper cancels it and shows only the next one", async ({ page }) => {
+  await openSubject(page)
+  const second = await paperCards(page).nth(1).getAttribute("data-paper-file")
+  let held = 0
+  await page.route(
+    (url) => url.pathname.endsWith(".pdf"),
+    (route) => (held++ === 0 ? undefined : route.fallback()),
+  )
+  const cancelled: string[] = []
+  page.on("requestfailed", (request) => cancelled.push(request.url()))
+
+  await previewButton(page).click()
+  await expect.poll(() => held).toBe(1)
+  const entries = await page.evaluate(() => history.length)
+  await dialog(page).getByRole("button", { name: "Next PDF" }).click()
+
+  await expect(page.getByRole("dialog", { name: `Preview of ${second}` })).toBeVisible()
+  await expect(drawnPage(page)).toBeVisible()
+  expect(paperRequests(cancelled)).toHaveLength(1)
+  expect(await page.evaluate(() => history.length)).toBe(entries)
+})

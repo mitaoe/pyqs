@@ -19,6 +19,8 @@ const eslintConfig = [
       "next-env.d.ts",
       "test-results/**",
       "playwright-report/**",
+      "vendor/**",
+      "public/pdfjs/**",
     ],
   },
 ]
