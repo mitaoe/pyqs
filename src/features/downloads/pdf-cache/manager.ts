@@ -1,3 +1,4 @@
+import { readStorage, writeStorage } from "@/lib/browser-storage"
 import { CacheManager, CacheConfig, CacheStats, PdfCacheEntry } from "./types"
 import { getCacheDatabase } from "./database"
 
@@ -8,6 +9,17 @@ const DEFAULT_CONFIG: CacheConfig = {
 
 const BYTES_PER_MB = 1024 * 1024
 const MS_PER_HOUR = 60 * 60 * 1000
+const SIZES_KEY = "pdf-cache-sizes"
+
+function readSavedSizes(): Map<string, number> {
+  try {
+    return new Map(Object.entries(JSON.parse(readStorage(SIZES_KEY) ?? "{}")))
+  } catch {
+    return new Map()
+  }
+}
+
+const sum = (sizes: Map<string, number>) => [...sizes.values()].reduce((a, b) => a + b, 0)
 
 export class SimpleCacheManager implements CacheManager {
   private db = getCacheDatabase()
@@ -29,9 +41,10 @@ export class SimpleCacheManager implements CacheManager {
     year: string,
   ): Promise<void> {
     try {
-      const stats = await this.getCacheStats()
-      if (stats.totalSizeBytes + data.byteLength > this.maxBytes) {
-        await this.evictLeastRecentlyUsed(data.byteLength)
+      const sizes = await this.getSizesOldestFirst()
+      const excessBytes = sum(sizes) + data.byteLength - this.maxBytes
+      if (excessBytes > 0) {
+        await this.evictLeastRecentlyUsed(sizes, excessBytes)
       }
 
       await this.db.storePdf({
@@ -79,12 +92,12 @@ export class SimpleCacheManager implements CacheManager {
 
   async getCacheStats(): Promise<CacheStats> {
     try {
-      const allPdfs = await this.db.getAllPdfs()
-      const totalSizeBytes = allPdfs.reduce((sum, pdf) => sum + pdf.size, 0)
+      const sizes = await this.getSizesOldestFirst()
+      const totalSizeBytes = sum(sizes)
 
       return {
         totalSizeBytes,
-        totalPapers: allPdfs.length,
+        totalPapers: sizes.size,
         availableSpaceBytes: Math.max(0, this.maxBytes - totalSizeBytes),
       }
     } catch (error) {
@@ -93,16 +106,27 @@ export class SimpleCacheManager implements CacheManager {
     }
   }
 
-  private async evictLeastRecentlyUsed(requiredBytes: number): Promise<void> {
-    try {
-      const allPdfs = await this.db.getAllPdfs()
-      allPdfs.sort((a, b) => a.lastAccessed.getTime() - b.lastAccessed.getTime())
+  private async getSizesOldestFirst(): Promise<Map<string, number>> {
+    const ids = await this.db.getIdsOldestFirst()
+    const saved = readSavedSizes()
+    const sizes = new Map<string, number>()
+    for (const id of ids) {
+      sizes.set(id, saved.get(id) ?? (await this.db.getPdfById(id))?.size ?? 0)
+    }
+    writeStorage(SIZES_KEY, JSON.stringify(Object.fromEntries(sizes)))
+    return sizes
+  }
 
+  private async evictLeastRecentlyUsed(
+    sizes: Map<string, number>,
+    requiredBytes: number,
+  ): Promise<void> {
+    try {
       let freedBytes = 0
-      for (const pdf of allPdfs) {
+      for (const [id, size] of sizes) {
         if (freedBytes >= requiredBytes) break
-        await this.db.deletePdf(pdf.id)
-        freedBytes += pdf.size
+        await this.db.deletePdf(id)
+        freedBytes += size
       }
     } catch (error) {
       console.error("Cache cleanup failed:", error)

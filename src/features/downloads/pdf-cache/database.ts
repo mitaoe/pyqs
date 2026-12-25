@@ -56,15 +56,27 @@ export class CacheDatabase {
     })
   }
 
-  async getAllPdfs(): Promise<PdfCacheEntry[]> {
+  async getPdfById(id: string): Promise<PdfCacheEntry | null> {
     const db = await this.getDB()
     const transaction = db.transaction([STORE_NAME], "readonly")
     const store = transaction.objectStore(STORE_NAME)
 
     return new Promise((resolve, reject) => {
-      const request = store.getAll()
-      request.onsuccess = () => resolve(request.result || [])
-      request.onerror = () => reject(new Error("Failed to get all PDFs"))
+      const request = store.get(id)
+      request.onsuccess = () => resolve(request.result || null)
+      request.onerror = () => reject(new Error("Failed to get PDF"))
+    })
+  }
+
+  async getIdsOldestFirst(): Promise<string[]> {
+    const db = await this.getDB()
+    const transaction = db.transaction([STORE_NAME], "readonly")
+    const index = transaction.objectStore(STORE_NAME).index("lastAccessed")
+
+    return new Promise((resolve, reject) => {
+      const request = index.getAllKeys()
+      request.onsuccess = () => resolve(request.result as string[])
+      request.onerror = () => reject(new Error("Failed to list PDFs"))
     })
   }
 
