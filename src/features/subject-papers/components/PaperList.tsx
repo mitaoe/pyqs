@@ -42,7 +42,9 @@ export default function PaperList(props: PaperCollectionProps) {
               {isSelectMode ? (
                 <div
                   className={`w-5 h-5 shrink-0 rounded-sm flex items-center justify-center transition-colors duration-200 ${
-                    isSelected(paper.url) ? "bg-brand text-white" : "bg-primary/40 text-content/80"
+                    isSelected(paper.url)
+                      ? "bg-blue-600 text-white"
+                      : "bg-primary/40 text-content/80"
                   }`}
                   onClick={(e) => {
                     e.stopPropagation()
@@ -100,7 +102,7 @@ export default function PaperList(props: PaperCollectionProps) {
                   }}
                   disabled={isDownloading(paper) || isServerDown}
                   aria-label="Download"
-                  className="flex items-center gap-2 bg-brand text-white rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200 hover:bg-brand/90 focus:outline-hidden focus:ring-2 focus:ring-brand/50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center gap-2 bg-blue-600 text-white rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200 hover:bg-blue-700 focus:outline-hidden focus:ring-2 focus:ring-brand/50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Download
                     size={16}

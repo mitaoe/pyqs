@@ -44,7 +44,7 @@ export default function PapersToolbar({
           <h2 className="text-lg sm:text-2xl font-bold text-content truncate">{subject}</h2>
 
           {isSelectMode && selectedCount > 0 && (
-            <span className="ml-2 text-xs bg-brand text-white font-medium rounded-full px-2.5 py-1 shadow-xs">
+            <span className="ml-2 text-xs bg-blue-600 text-white font-medium rounded-full px-2.5 py-1 shadow-xs">
               {selectedCount}
             </span>
           )}
@@ -114,7 +114,7 @@ export default function PapersToolbar({
           <button
             onClick={() => onViewModeChange("grid")}
             className={`p-1.5 rounded-md transition-colors ${
-              viewMode === "grid" ? "bg-brand text-white" : "text-content/80 hover:text-brand"
+              viewMode === "grid" ? "bg-blue-600 text-white" : "text-content/80 hover:text-brand"
             }`}
             aria-label="Grid view"
           >
@@ -123,7 +123,7 @@ export default function PapersToolbar({
           <button
             onClick={() => onViewModeChange("list")}
             className={`p-1.5 rounded-md transition-colors ${
-              viewMode === "list" ? "bg-brand text-white" : "text-content/80 hover:text-brand"
+              viewMode === "list" ? "bg-blue-600 text-white" : "text-content/80 hover:text-brand"
             }`}
             aria-label="List view"
           >

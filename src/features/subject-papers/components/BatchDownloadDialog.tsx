@@ -52,7 +52,7 @@ export default function BatchDownloadDialog({
             <p className="text-red-500 mb-4 text-sm">{progress.error}</p>
             <button
               onClick={onRetry}
-              className="bg-brand text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 hover:bg-brand/90 focus:outline-hidden"
+              className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 hover:bg-blue-700 focus:outline-hidden"
             >
               Try Again
             </button>

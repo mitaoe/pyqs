@@ -28,7 +28,7 @@ export default function SelectModeControl({
       <button
         onClick={onToggle}
         className={`${buttonClassName} rounded-lg transition-colors ${
-          isSelectMode ? "bg-brand text-white" : "bg-secondary text-content/80 hover:text-brand"
+          isSelectMode ? "bg-blue-600 text-white" : "bg-secondary text-content/80 hover:text-brand"
         }`}
         aria-label={isSelectMode ? "Exit selection mode" : "Enter selection mode"}
       >
@@ -55,7 +55,7 @@ export default function SelectModeControl({
                 </p>
                 <button
                   onClick={onDismissTutorial}
-                  className="w-full bg-brand text-white px-3 py-1.5 rounded-md text-xs font-medium hover:bg-brand/90 transition-colors duration-200 shadow-xs"
+                  className="w-full bg-blue-600 text-white px-3 py-1.5 rounded-md text-xs font-medium hover:bg-blue-700 transition-colors duration-200 shadow-xs"
                 >
                   Got it!
                 </button>

@@ -194,7 +194,7 @@ export default function PDFViewer({
               onClick={handleDownload}
               disabled={downloading}
               aria-label={downloading ? "Downloading paper" : "Download paper"}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-brand text-white rounded-lg text-sm font-medium transition-all duration-200 hover:bg-brand/90 hover:shadow-md focus:outline-hidden focus:ring-2 focus:ring-brand/50 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-medium transition-all duration-200 hover:bg-blue-700 hover:shadow-md focus:outline-hidden focus:ring-2 focus:ring-brand/50 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {downloading ? (
                 <SpinnerGap size={16} className="animate-spin" />
@@ -249,7 +249,7 @@ export default function PDFViewer({
               <div className="flex items-center gap-2">
                 <button
                   onClick={handleRetry}
-                  className="px-3 py-1.5 bg-brand text-white rounded-lg text-sm font-medium transition-all duration-200 hover:bg-brand/90 focus:outline-hidden focus:ring-2 focus:ring-brand/50"
+                  className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-medium transition-all duration-200 hover:bg-blue-700 focus:outline-hidden focus:ring-2 focus:ring-brand/50"
                 >
                   Try again
                 </button>
