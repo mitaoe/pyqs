@@ -31,6 +31,7 @@
       "DATA STUCTURES"
     ],
     "standardSubjects": [
+      "Applied Mathematics",
       "Engineering Chemistry",
       "Data Structures",
       "Computer Networks",
@@ -38,6 +39,17 @@
       "Introduction to Industrial IOT 4.0"
     ],
     "papers": [
+      {
+        "fileName": "SY Btech_CS-IT_Applied Mathematics_SEM -III_JUN 2024.pdf",
+        "url": "https://mitaoe-pyqs.c122.workers.dev/DigitalLibrary/Old%20Question%20Papers/B%20Tech%20(Autonomy)/2%200%202%204/SY%20BTECH%202024/SY%20BTech%20JUN%202024/Computer%20Science/SY%20Btech_CS-IT_Applied%20Mathematics_SEM%20-III_JUN%202024.pdf",
+        "year": "2024",
+        "branch": "COMMON",
+        "semester": "SEMESTER 3",
+        "examType": "ESE",
+        "subject": "APPLIED MATHEMAT",
+        "standardSubject": "Applied Mathematics",
+        "isDirectory": false
+      },
       {
         "fileName": "FE-BTech_Chemistry_SEM I_DEC 2016.pdf",
         "url": "https://mitaoe-pyqs.c122.workers.dev/DigitalLibrary/Old%20Question%20Papers/B%20Tech%20(Autonomy)/2%200%201%206/DEC%20Re%20Exam/FE-BTech_Chemistry_SEM%20I_DEC%202016.pdf",
@@ -2088,7 +2100,7 @@
   },
   "lastUpdated": "2025-07-29T10:41:39.629Z",
   "stats": {
-    "totalFiles": 186,
+    "totalFiles": 187,
     "totalDirectories": 567,
     "lastUpdated": "2025-07-29T10:41:39.629Z"
   }

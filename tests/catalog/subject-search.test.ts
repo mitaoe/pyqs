@@ -29,6 +29,9 @@ const BEST_MATCHES: [query: string, expected: string[]][] = [
   ["mathematics i", ["Calculus and Differential Equations"]],
   ["m2", ["Statistics and Integral Calculus"]],
   ["mathematics ii", ["Statistics and Integral Calculus"]],
+  ["m3", ["Applied Mathematics"]],
+  ["M-3", ["Applied Mathematics"]],
+  ["mathematics iii", ["Applied Mathematics"]],
   ["maths", MATHS],
   ["mathematics", MATHS],
   ["applied maths", ["Applied Mathematics"]],
@@ -43,6 +46,7 @@ const BEST_MATCHES: [query: string, expected: string[]][] = [
   ["machne learning", ["Machine Learning"]],
   ["se", ["Software Engineering"]],
   ["oot", ["Object Oriented Technology"]],
+  ["oop", ["Object Oriented Technology"]],
   ["pdci", ["Process Dynamics Control and Instrumentation"]],
   ["lpsoc", ["Low Power SOC Architecture and Applications"]],
   ["eg", ["Engineering Graphics"]],
@@ -70,8 +74,8 @@ const NO_MATCHES = [
   "accounting",
   "music",
   "xqzvbn",
-  "m3",
   "m4",
+  "bee",
   "operating biology",
 ]
 
