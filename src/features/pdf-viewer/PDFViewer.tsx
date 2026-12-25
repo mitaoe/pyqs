@@ -13,7 +13,8 @@ import { buttonLook } from "@/components/button"
 import PaperChips from "@/components/PaperChips"
 import type { PaperRow, PaperSummary } from "@/features/catalog/types"
 import { motion, useIsPresent } from "motion/react"
-import { usePreviewDocument, VIEWER_URL } from "./usePreviewDocument"
+import { usePreviewDocument } from "./usePreviewDocument"
+import { VIEWER_URL } from "./viewer-files"
 
 interface PDFViewerProps {
   paper: PaperSummary

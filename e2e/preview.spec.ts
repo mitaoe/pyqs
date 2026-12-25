@@ -178,3 +178,41 @@ test("a broken paper offers Try again, which does not reuse the saved copy", asy
   await expect(drawnPage(page)).toBeVisible()
   expect(served).toBe(2)
 })
+
+test("Try again refetches the viewer's files only when the viewer failed", async ({
+  page,
+  storage,
+}) => {
+  const refetched: string[] = []
+  page.on("request", (request) => {
+    const { pathname } = new URL(request.url())
+    const isViewerCode = /\/pdfjs\/.*\/(viewer\.html|viewer\.mjs|pdf\.mjs|pdf\.worker\.mjs)$/
+    if (request.resourceType() === "fetch" && isViewerCode.test(pathname)) {
+      refetched.push(pathname.split("/").pop()!)
+    }
+  })
+  let viewerRequests = 0
+  await page.route("**/pdfjs/**/viewer.mjs", (route) =>
+    viewerRequests++ === 0 ? route.fulfill({ status: 404, body: "" }) : route.fallback(),
+  )
+  const tryAgain = dialog(page).getByRole("button", { name: "Try again" })
+  await openSubject(page)
+
+  await previewButton(page).click()
+  await tryAgain.click()
+  await expect(drawnPage(page)).toBeVisible()
+  expect(refetched).toEqual(
+    expect.arrayContaining(["viewer.html", "viewer.mjs", "pdf.mjs", "pdf.worker.mjs"]),
+  )
+  await page.keyboard.press("Escape")
+  await expect(dialog(page)).toHaveCount(0)
+
+  refetched.length = 0
+  storage.isUp = false
+  await previewButton(page, 1).click()
+  await expect(tryAgain).toBeVisible()
+  storage.isUp = true
+  await tryAgain.click()
+  await expect(drawnPage(page)).toBeVisible()
+  expect(refetched).toEqual([])
+})
