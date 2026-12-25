@@ -54,7 +54,10 @@ export function PaperActions({ paper, collection, layout }: PaperActionsProps) {
     "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200"
 
   return (
-    <div className={isCard ? "mt-auto flex gap-2" : "flex gap-2 shrink-0"}>
+    <div
+      data-paper-actions=""
+      className={`cursor-default ${isCard ? "mt-auto flex gap-2" : "flex gap-2 shrink-0"}`}
+    >
       <button
         onClick={(e) => {
           e.stopPropagation()
